@@ -1,0 +1,83 @@
+# Aether Linux Recovery Console
+
+The recovery console is a minimal, self-contained Linux environment booted from
+an initramfs. It does not depend on the installed root filesystem, so it remains
+available when the installed OS is damaged or cannot boot.
+
+## How it boots
+
+The GRUB submenu entry **Aether Linux Recovery (management console)** loads the
+same kernel with:
+
+```
+linux   /EFI/AETHER/vmlinuz ro console=tty0 console=ttyS0,115200 rdinit=/recovery/init
+initrd  /EFI/AETHER/recovery.cpio.gz
+```
+
+The initramfs contains a static BusyBox binary, the applet symlinks needed by the
+scripts, and the files under `recovery/`. `rdinit=/recovery/init` starts the
+recovery init instead of the installed OS's `/init`.
+
+## Main menu
+
+| Option | Action |
+| --- | --- |
+| 1 | Show system information (nested menu) |
+| 2 | Mount the installed Aether OS at `/mnt/aether` |
+| 3 | Unmount the installed Aether OS |
+| 4 | Open a shell inside the installed OS (`chroot`) |
+| 5 | Open a plain recovery shell |
+| 6 | Reboot |
+| 7 | Power off |
+| 0 | Restart the menu |
+
+## System information menu
+
+The information menu offers a full report plus individual sections:
+
+- **CPU** — model, processor count, architecture, feature flags
+- **Memory** — `MemTotal`, `MemFree`, `MemAvailable`, buffers, cache, swap
+- **PCI devices** — bus addresses, vendor/device/class IDs from sysfs
+- **USB devices** — vendor/product IDs, manufacturer and product names
+- **I2C adapters and devices** — sysfs device names and `/dev/i2c-*` nodes
+- **Block devices and disks** — sysfs block devices, sizes, partitions, `fdisk -l`
+- **Network interfaces** — interface names and MAC addresses, `ifconfig -a`
+- **Firmware and board** — UEFI mode/bitness, DMI vendor/product/BIOS version
+- **Interrupts and modules** — `/proc/interrupts` and loaded modules
+- **Kernel version and recent messages** — `uname -a`, uptime, `dmesg` tail
+
+PCI, USB and I2C data come from sysfs, so no userspace tools such as `lspci` are
+needed inside the initramfs. I2C enumeration requires `CONFIG_I2C=y` in
+`config/kernel/x86_64_efi_defconfig`.
+
+## Mounting the installed OS
+
+Option 2 looks for a filesystem labelled `AETHER-ROOT` with BusyBox `findfs`,
+mounts it as ext4 at `/mnt/aether`, then mounts the ESP labelled `AETHER-EFI` at
+`/mnt/aether/boot/efi`. Option 4 bind-mounts `/dev` and mounts `/proc` and `/sys`
+inside the target before entering `chroot /mnt/aether /bin/sh`.
+
+These labels are defined in `config/arch/x86_64-efi.conf` (`ROOT_LABEL` and
+`ESP_LABEL`). If you rename them, update `recovery/mount.sh` too.
+
+## Building and using it
+
+```sh
+cp config/build.conf.example config/build.conf
+make rootfs                       # installs static BusyBox into rootfs/bin/
+make image-x86_64-efi             # also builds recovery.cpio.gz into the ESP
+make test-x86_64-efi              # QEMU/OVMF smoke test
+```
+
+The initramfs is built by `scripts/arch/x86_64-efi/make-recovery-initramfs.sh`.
+It requires `cpio`, `gzip` and the static BusyBox at `rootfs/bin/busybox`.
+File ordering is sorted and gzip timestamps are disabled to keep builds
+reproducible.
+
+## Adding more management tasks
+
+Add entries to `recovery/menu.sh`. Put reusable logic in a new script under
+`recovery/`, add its filename to the copy list in `make-recovery-initramfs.sh`,
+and add any new BusyBox applet names to `RECOVERY_APPLETS` in
+`config/arch/x86_64-efi.conf`. No kernel or image-layout change is needed for
+menu-only additions.

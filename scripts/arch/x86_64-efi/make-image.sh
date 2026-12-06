@@ -3,7 +3,7 @@
 #
 # Layout:
 #   GPT
-#   [1] EFI System Partition  EF00  FAT32  (GRUB EFI app + kernel + menu)
+#   [1] EFI System Partition  EF00  FAT32  (GRUB EFI app, kernel, recovery initramfs, menu)
 #   [2] Aether root filesystem 8300  ext4
 #
 # Requires: sgdisk (gdisk), mkfs.vfat (dosfstools), mcopy (mtools),
@@ -45,6 +45,10 @@ mkdir -p "$esp_dir/EFI/BOOT" "$esp_dir/EFI/AETHER" "$out_dir"
 log "Staging EFI System Partition"
 cp "$kernel_image" "$esp_dir/$KERNEL_ESP_PATH"
 cp "$ROOT/boot/grub/grub.cfg" "$esp_dir/$GRUB_CFG_ESP_PATH"
+
+log "Building recovery initramfs"
+"$SCRIPT_DIR/make-recovery-initramfs.sh"
+cp "$ROOT/$OUTPUT_DIR/recovery.cpio.gz" "$esp_dir/$RECOVERY_INITRAMFS"
 
 read -r -a grub_modules <<< "$GRUB_MODULES"
 grub-mkimage \
@@ -92,6 +96,7 @@ ESP:          sector $esp_start, ${ESP_SIZE_MB} MiB, PARTUUID $ESP_PARTUUID
 Root:         sector $root_start, ${root_sectors} sectors, PARTUUID $ROOT_PARTUUID
 Kernel:       $KERNEL_ESP_PATH
 Bootloader:   $BOOTX64_PATH
+Recovery:     $RECOVERY_INITRAMFS (rdinit=$RECOVERY_INIT)
 Boot cmdline: $BOOT_CMDLINE
 EOF
 

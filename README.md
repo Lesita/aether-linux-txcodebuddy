@@ -15,10 +15,12 @@ source — with no binary packages taken on faith.
 
 ## Project status
 
-**Phase 1 — x86-64 UEFI boot path.** The project can assemble a GPT disk image
-with an EFI System Partition, GRUB EFI loader, kernel, and a minimal ext4
-rootfs. A QEMU/OVMF smoke test is available. Package builds and the bootstrap
-toolchain are still skeletons. See [docs/x86_64-efi.md](docs/x86_64-efi.md).
+**Phase 1 — x86-64 UEFI boot path.** The project assembles a GPT disk image
+with an EFI System Partition, GRUB EFI loader, kernel, and a minimal ext4 rootfs.
+A recovery initramfs provides a management console with system information and
+mount/chroot tools. A QEMU/OVMF smoke test is available. Package builds and the
+bootstrap toolchain are still skeletons. See [docs/x86_64-efi.md](docs/x86_64-efi.md)
+and [docs/recovery.md](docs/recovery.md).
 
 ## Repository layout
 
@@ -30,6 +32,7 @@ toolchain are still skeletons. See [docs/x86_64-efi.md](docs/x86_64-efi.md).
 | `rootfs/` | Staged target root filesystem. |
 | `scripts/` | Build orchestration and shared shell helpers. |
 | `boot/` | GRUB EFI/legacy config and EFI fallback-path notes. |
+| `recovery/` | Initramfs management console: menus, system info, mount/chroot tools. |
 | `config/` | Global build config, package list, kernel defconfigs, and `arch/` target configs. |
 | `tools/` | Host-side utilities used by the build. |
 | `output/` | Generated artifacts (ignored by version control). |

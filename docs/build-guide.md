@@ -36,7 +36,8 @@ make test-x86_64-efi   # QEMU + OVMF serial-console smoke test
 ```
 
 See [x86_64-efi.md](x86_64-efi.md) for the disk layout, firmware requirements,
-and instructions for writing the image to real hardware.
+and instructions for writing the image to real hardware. The recovery initramfs
+built by `make image-x86_64-efi` is documented in [recovery.md](recovery.md).
 
 Alternatively call the driver directly: `scripts/build.sh <stage>`.
 

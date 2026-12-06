@@ -1,0 +1,28 @@
+#!/bin/sh
+# Aether Linux recovery initramfs entry point.
+# Started by the kernel with rdinit=/recovery/init.
+
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+mount -t proc proc /proc 2>/dev/null
+mount -t sysfs sysfs /sys 2>/dev/null
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+
+mkdir -p /dev/pts /dev/shm /mnt/aether /sys /proc
+mount -t devpts devpts /dev/pts 2>/dev/null
+mount -t tmpfs tmpfs /dev/shm 2>/dev/null
+
+printf '\n'
+printf 'Aether Linux Recovery\n'
+printf 'Management console ready\n'
+printf '\n'
+
+if [ -e /dev/console ]; then
+    exec </dev/console >/dev/console 2>&1
+fi
+
+while true; do
+    /recovery/menu.sh
+    printf '\nRestarting recovery menu...\n'
+    sleep 1
+done
