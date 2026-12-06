@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Mount management for the installed Aether OS.
 # Usage: mount.sh <mount|unmount|chroot>
 

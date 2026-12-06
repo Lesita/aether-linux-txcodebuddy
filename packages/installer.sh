@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Aether Linux package installer (runs under BusyBox ash in the recovery env).
 #
 # Reads the manifest shipped on the installation DVD and enforces package

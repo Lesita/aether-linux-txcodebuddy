@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Build Dropbear SSH into a package staging directory.
 # Referenced by config/packages.conf as a "provisioned" package.
 

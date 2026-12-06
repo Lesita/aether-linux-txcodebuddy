@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Build musl libc into the staging rootfs.
 # Recipe referenced by config/packages.conf.
 

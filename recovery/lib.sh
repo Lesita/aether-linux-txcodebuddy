@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Shared helpers for the Aether Linux recovery console.
 # Sourced by init, menu.sh, info.sh and mount.sh.
 

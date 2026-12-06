@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Aether Linux build driver. Dispatches to per-stage implementations.
 #
 # Usage: scripts/build.sh <bootstrap|kernel|rootfs|packages|image|test|clean>

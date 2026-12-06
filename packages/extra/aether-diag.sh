@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Optional hardware diagnostics, shipped on the DVD but not pre-installed.
 # Pure shell, so it builds without a cross toolchain.
 

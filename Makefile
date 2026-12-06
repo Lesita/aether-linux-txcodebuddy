@@ -1,3 +1,4 @@
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Aether Linux - top-level build orchestration
 # Run `make help` for available targets.
 

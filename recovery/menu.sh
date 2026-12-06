@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Interactive management menu for the Aether Linux recovery console.
 
 . /recovery/lib.sh

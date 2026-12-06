@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Build the Aether Linux recovery initramfs for x86-64.
 #
 # Contents: static busybox, applet symlinks, and the recovery/ management

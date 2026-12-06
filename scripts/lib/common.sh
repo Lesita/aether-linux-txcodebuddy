@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Shared shell helpers for the Aether Linux build.
 
 set -euo pipefail

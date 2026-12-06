@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Package management submenu for the Aether Linux recovery console.
 # Delegates all type/lock enforcement to /recovery/installer.sh.
 

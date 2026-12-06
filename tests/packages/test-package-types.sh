@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Regression test for the three package classes and installer lock enforcement.
 # Runs entirely in a temporary workspace; no toolchain or network required.
 

@@ -1,3 +1,4 @@
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Aether Linux - x86_64 UEFI kernel configuration (savedefconfig style)
 # Build with: make KCONFIG=config/kernel/x86_64_efi_defconfig kernel
 

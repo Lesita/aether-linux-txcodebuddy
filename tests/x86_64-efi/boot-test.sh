@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Boot an Aether x86_64 UEFI image under QEMU with OVMF and wait for a login.
 # Exits 0 when the serial console shows the expected banner/login prompt.
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Build-time package pipeline for Aether Linux.
 #
 # Turns config/packages.conf into:

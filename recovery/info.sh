@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # System information reports for the Aether Linux recovery console.
 # Usage: info.sh <all|cpu|memory|pci|usb|i2c|block|network|firmware|interrupts|kernel>
 

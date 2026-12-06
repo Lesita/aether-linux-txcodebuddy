@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Small, always-useful utilities shipped as a provisioned package.
 # Pure shell, so it builds without a cross toolchain.
 

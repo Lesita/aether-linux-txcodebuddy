@@ -37,6 +37,26 @@
 
 5. 英文文件變更時，必須在同一次提交中同步更新對應的中文版本。
 
+## 原始碼署名政策（日後必須遵守）
+
+每個原始碼檔案 — shell 腳本、`Makefile`、GRUB 設定與建置設定檔 —
+開頭都要有架構設計署名：
+
+```sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
+```
+
+這份署名**僅表示架構設計者**，不是程式碼作者身分的宣告。
+請不要加上 `Author:`、`Written by:`、`@author` 或類似標籤，
+把 Li Ao（或任何其他人）標示為程式碼作者。
+
+`boot/grub/embed.cfg` 會嵌入 GRUB EFI 應用程式，而 GRUB 早期解析器
+不接受該檔案中的 `#` 註解行，因此同樣的署名以 GRUB 變數保存：
+`set aether_arch_designer="Li Ao <opensource@s.aoo.bike>"`。
+
+`rootfs/` 底下產生的檔案會透過產生它們的配方繼承此署名；
+請不要直接編輯那些產生的檔案。
+
 ## 文件索引
 
 | 文件 | English | 繁體中文（臺灣） |

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Assemble a bootable GPT disk image for x86-64 UEFI firmware.
 #
 # Layout:

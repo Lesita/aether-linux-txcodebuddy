@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Reboot into the UEFI firmware setup utility.
 #
 # Uses the standard EFI_OS_INDICATIONS_BOOT_TO_FW_UI bit in the OsIndications

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
 # Tabbed system information view for the Aether Linux recovery console.
 # Left/Right arrow keys switch tabs immediately (no Enter required).
 
