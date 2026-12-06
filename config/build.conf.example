@@ -1,0 +1,33 @@
+# Aether Linux global build configuration
+# Copy to build.conf and adjust for your environment.
+
+# Product identity
+DISTRO_NAME="Aether Linux"
+DISTRO_VERSION="0.1.0-dev"
+DISTRO_ID="aether"
+
+# Target architecture (x86_64 | aarch64 | riscv64)
+TARGET_ARCH="x86_64"
+TARGET_TRIPLE="x86_64-aether-linux-gnu"
+
+# Toolchain
+CROSS_COMPILE="${TARGET_TRIPLE}-"
+HOST_CC="gcc"
+JOBS="$(nproc)"
+
+# Linux kernel
+KERNEL_VERSION="6.6.22"
+KERNEL_URL="https://cdn.kernel.org/pub/linux/kernel/v6.x"
+KERNEL_CONFIG="config/kernel/aether_defconfig"
+
+# Core userland versions
+MUSL_VERSION="1.2.4"
+BUSYBOX_VERSION="1.36.1"
+
+# Image output
+IMAGE_NAME="aether-${DISTRO_VERSION}-${TARGET_ARCH}.img"
+IMAGE_SIZE_MB="512"
+OUTPUT_DIR="output"
+
+# Reproducibility
+SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1700000000}"

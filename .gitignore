@@ -1,0 +1,21 @@
+# Generated artifacts
+/output/*
+!/output/.gitkeep
+
+# Local build configuration and caches
+config/build.conf
+*.local
+.cache/
+*.o
+*.a
+*.so
+
+# Upstream source tarballs and extracted trees
+/sources/
+/bootstrap/downloads/
+/bootstrap/build/
+
+# Editor/OS noise
+*.swp
+*~
+.DS_Store
