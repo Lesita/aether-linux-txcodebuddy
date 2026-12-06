@@ -1,0 +1,10 @@
+# GRUB configuration
+
+`grub.cfg` is the menu installed to `EFI/AETHER/grub.cfg` on the ESP. It is a
+normal GRUB config, so comments are fine.
+
+`embed.cfg` is passed to `grub-mkimage -c` and is executed during GRUB's early
+boot stage. Keep it free of comments: the early parser reports `#` lines as
+`Unknown command`. It finds the ESP by its FAT32 label (`AETHER-EFI`, defined
+in `config/arch/x86_64-efi.conf`), sets the module/config prefix, and loads the
+menu from `EFI/AETHER/grub.cfg`. Update it whenever that label changes.

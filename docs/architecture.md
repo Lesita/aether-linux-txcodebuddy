@@ -30,4 +30,17 @@ host toolchain  ->  cross toolchain  ->  kernel  ->  rootfs  ->  image
 - **Staging over installation.** `rootfs/` is a plain directory tree, making it
   easy to inspect before it is packed into an image.
 
+## x86-64 UEFI target
+
+For `TARGET_ARCH=x86_64` the final stage produces a raw GPT disk rather than an
+ISO. The image carries a fixed-layout EFI System Partition (FAT32, type `EF00`)
+and an ext4 root partition (type `8300`), both addressed by stable GPT
+PARTUUIDs. GRUB is packaged as a standalone `x86_64-efi` application at the
+firmware fallback path `EFI/BOOT/BOOTX64.EFI`, so no NVRAM boot entry is needed.
+
+The kernel config enables `EFI`, `EFI_STUB`, `EFI_PARTITION`, `VFAT_FS`,
+`EXT4_FS`, `DEVTMPFS`, virtio-blk and the 8250 serial console. The rootfs ships
+a minimal `/init` that mounts core virtual filesystems and starts getty on both
+`tty1` and `ttyS0`. Full details are in [x86_64-efi.md](x86_64-efi.md).
+
 This document will grow as stages are implemented.

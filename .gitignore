@@ -1,6 +1,8 @@
 # Generated artifacts
 /output/*
 !/output/.gitkeep
+*.img
+*.efi
 
 # Local build configuration and caches
 config/build.conf

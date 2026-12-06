@@ -1,0 +1,25 @@
+#!/bin/sh
+# Aether Linux minimal init, launched by the kernel with init=/init.
+# Every command here is a busybox applet installed by packages/core/busybox.sh.
+
+echo ""
+echo "Aether Linux - boot complete"
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+mount -o remount,rw /
+
+hostname "$(cat /etc/hostname 2>/dev/null || echo aether)"
+
+# Provide a login on both the physical console and the serial console.
+# A headless x86 server or QEMU machine is reachable through ttyS0.
+while true; do
+    getty 115200 ttyS0 &
+    getty 38400 tty1 &
+    wait
+    sleep 1
+done

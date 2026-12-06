@@ -15,8 +15,10 @@ source — with no binary packages taken on faith.
 
 ## Project status
 
-**Phase 0 — Foundation.** Directory layout, configuration schema, and build
-orchestration skeletons are in place. No packages are built yet.
+**Phase 1 — x86-64 UEFI boot path.** The project can assemble a GPT disk image
+with an EFI System Partition, GRUB EFI loader, kernel, and a minimal ext4
+rootfs. A QEMU/OVMF smoke test is available. Package builds and the bootstrap
+toolchain are still skeletons. See [docs/x86_64-efi.md](docs/x86_64-efi.md).
 
 ## Repository layout
 
@@ -27,8 +29,8 @@ orchestration skeletons are in place. No packages are built yet.
 | `packages/` | Package recipes (`core/` for the base system). |
 | `rootfs/` | Staged target root filesystem. |
 | `scripts/` | Build orchestration and shared shell helpers. |
-| `boot/` | Bootloader and ISO/ imaging configuration. |
-| `config/` | Global build and package-list configuration. |
+| `boot/` | GRUB EFI/legacy config and EFI fallback-path notes. |
+| `config/` | Global build config, package list, kernel defconfigs, and `arch/` target configs. |
 | `tools/` | Host-side utilities used by the build. |
 | `output/` | Generated artifacts (ignored by version control). |
 | `tests/` | Image boot and regression tests. |
@@ -43,9 +45,12 @@ make bootstrap     # build host toolchain
 make rootfs        # build the base root filesystem
 make kernel        # build the kernel
 make image         # assemble the bootable image
+make image-x86_64-efi   # GPT + EFI System Partition disk image
+make test-x86_64-efi    # boot it in QEMU with OVMF
 ```
 
-See [docs/build-guide.md](docs/build-guide.md) for the full walkthrough and
+See [docs/x86_64-efi.md](docs/x86_64-efi.md) for the boot path,
+[docs/build-guide.md](docs/build-guide.md) for the walkthrough, and
 [docs/architecture.md](docs/architecture.md) for design decisions.
 
 ## License

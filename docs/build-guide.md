@@ -28,6 +28,16 @@ make image       # final bootable artifact in output/
 make test        # boot / smoke tests
 ```
 
+For the x86-64 UEFI image specifically:
+
+```sh
+make image-x86_64-efi
+make test-x86_64-efi   # QEMU + OVMF serial-console smoke test
+```
+
+See [x86_64-efi.md](x86_64-efi.md) for the disk layout, firmware requirements,
+and instructions for writing the image to real hardware.
+
 Alternatively call the driver directly: `scripts/build.sh <stage>`.
 
 ## Adding a package

@@ -2,6 +2,7 @@
 # Aether Linux build driver. Dispatches to per-stage implementations.
 #
 # Usage: scripts/build.sh <bootstrap|kernel|rootfs|image|test|clean>
+# For TARGET_ARCH=x86_64, 'image' and 'test' use the UEFI implementations.
 
 set -euo pipefail
 # shellcheck source=lib/common.sh
@@ -12,6 +13,7 @@ stage="${1:-help}"
 case "$stage" in
     help)
         echo "Usage: $0 <bootstrap|kernel|rootfs|image|test|clean>"
+        echo "x86_64 targets use config/arch/x86_64-efi.conf for image and test."
         ;;
     bootstrap)
         load_config; ensure_dirs
@@ -30,18 +32,26 @@ case "$stage" in
         ;;
     image)
         load_config; ensure_dirs
+        if [[ "${TARGET_ARCH}" == "x86_64" && -f "$ROOT/config/arch/x86_64-efi.conf" ]]; then
+            log "Dispatching to x86_64 UEFI image assembler"
+            exec "$ROOT/scripts/arch/x86_64-efi/make-image.sh"
+        fi
         log "Assembling ${IMAGE_NAME}"
         not_implemented "image"
         ;;
     test)
         load_config
+        if [[ "${TARGET_ARCH}" == "x86_64" && -f "$ROOT/config/arch/x86_64-efi.conf" ]]; then
+            exec "$ROOT/tests/x86_64-efi/boot-test.sh"
+        fi
         log "Running test suite"
         not_implemented "test"
         ;;
     clean)
         load_config
-        log "Cleaning generated artifacts"
-        not_implemented "clean"
+        log "Cleaning generated artifacts in ${OUTPUT_DIR}/"
+        find "$ROOT/$OUTPUT_DIR" -mindepth 1 ! -name .gitkeep -exec rm -rf {} + 2>/dev/null || true
+        log "Clean complete"
         ;;
     *)
         die "Unknown stage: $stage"

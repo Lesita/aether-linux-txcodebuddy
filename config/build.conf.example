@@ -7,6 +7,7 @@ DISTRO_VERSION="0.1.0-dev"
 DISTRO_ID="aether"
 
 # Target architecture (x86_64 | aarch64 | riscv64)
+# x86_64 boots via UEFI; see config/arch/x86_64-efi.conf for image layout.
 TARGET_ARCH="x86_64"
 TARGET_TRIPLE="x86_64-aether-linux-gnu"
 
@@ -18,7 +19,7 @@ JOBS="$(nproc)"
 # Linux kernel
 KERNEL_VERSION="6.6.22"
 KERNEL_URL="https://cdn.kernel.org/pub/linux/kernel/v6.x"
-KERNEL_CONFIG="config/kernel/aether_defconfig"
+KERNEL_CONFIG="config/kernel/x86_64_efi_defconfig"
 
 # Core userland versions
 MUSL_VERSION="1.2.4"

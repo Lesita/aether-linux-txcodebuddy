@@ -1,0 +1,9 @@
+# Aether Linux x86_64 UEFI mount table
+# <device>                                      <mountpoint> <type> <options>        <dump> <pass>
+PARTUUID=b4f8e2d5-6c70-4e3f-9b02-102f3e4d5c6b  /            ext4   defaults         0      1
+PARTUUID=a3e7d1c4-5b6f-4d2e-8a91-0f1e2d3c4b5a  /boot/efi    vfat   umask=0077       0      2
+proc                                            /proc        proc   defaults         0      0
+sysfs                                           /sys         sysfs  defaults         0      0
+devtmpfs                                        /dev         devtmpfs defaults        0      0
+tmpfs                                           /dev/shm     tmpfs  defaults         0      0
+devpts                                          /dev/pts     devpts defaults         0      0

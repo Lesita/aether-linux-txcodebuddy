@@ -7,7 +7,7 @@ SCRIPTS := $(ROOT)/scripts
 
 CONFIG ?= $(ROOT)/config/build.conf
 
-.PHONY: help config bootstrap kernel rootfs image clean test
+.PHONY: help config bootstrap kernel rootfs image clean test image-x86_64-efi test-x86_64-efi
 
 help:
 	@echo "Aether Linux build targets:"
@@ -16,6 +16,8 @@ help:
 	@echo "  make rootfs      Build the base root filesystem into rootfs/"
 	@echo "  make image       Assemble the final bootable image into output/"
 	@echo "  make test        Run the test suite against the built image"
+	@echo "  make image-x86_64-efi   Build a GPT/UEFI disk image (x86_64)"
+	@echo "  make test-x86_64-efi    Boot that image under QEMU + OVMF"
 	@echo "  make clean       Remove generated artifacts (keeps sources/config)"
 
 config:
@@ -36,6 +38,13 @@ image: kernel rootfs
 
 test:
 	$(SCRIPTS)/build.sh test
+
+# Explicit x86_64 UEFI targets (also reachable via TARGET_ARCH=x86_64 make image/test)
+image-x86_64-efi: kernel rootfs
+	$(SCRIPTS)/arch/x86_64-efi/make-image.sh
+
+test-x86_64-efi:
+	$(ROOT)/tests/x86_64-efi/boot-test.sh
 
 clean:
 	$(SCRIPTS)/build.sh clean
