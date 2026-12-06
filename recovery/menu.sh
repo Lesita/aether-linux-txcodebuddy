@@ -53,6 +53,7 @@ main_menu() {
         printf '   5) Open a recovery shell\n'
         printf '   6) Reboot\n'
         printf '   7) Power off\n'
+        printf '   8) Reboot into UEFI firmware setup\n'
         printf '\n'
         printf '   0) Restart this menu\n'
         printf '\n'
@@ -69,6 +70,7 @@ main_menu() {
                 ;;
             6) reboot -f ;;
             7) poweroff -f ;;
+            8) /recovery/firmware.sh; pause ;;
             0) return ;;
             *) printf '\nInvalid selection.\n'; sleep 1 ;;
         esac

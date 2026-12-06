@@ -29,7 +29,21 @@ recovery init instead of the installed OS's `/init`.
 | 5 | Open a plain recovery shell |
 | 6 | Reboot |
 | 7 | Power off |
+| 8 | Reboot into the UEFI firmware setup utility |
 | 0 | Restart the menu |
+
+### Firmware setup reboot
+
+Option 8 runs `recovery/firmware.sh`. On a UEFI boot it sets the
+`EFI_OS_INDICATIONS_BOOT_TO_FW_UI` bit (bit 0) in the `OsIndications` variable
+under `/sys/firmware/efi/efivars/`, then reboots. Most x86-64 UEFI firmware
+responds by entering its setup utility. If the variable is read-only or the
+firmware ignores the indication, the script reports the failure and returns to
+the menu; the firmware's own boot menu can still be used.
+
+A GRUB submenu entry, **Reboot into UEFI firmware setup**, invokes GRUB's
+standard `fwsetup` command (module `efifwsetup`) for the same purpose before the
+OS starts.
 
 ## System information menu
 

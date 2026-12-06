@@ -12,4 +12,6 @@ menu from `EFI/AETHER/grub.cfg`. Update it whenever that label changes.
 The menu itself has two top-level entries: `Aether Linux` (default boot) and
 `Aether Linux (Recovery)`, a submenu. The recovery submenu boots a separate
 initramfs with `rdinit=/recovery/init`; see `docs/recovery.md` for the
-management menu it provides.
+management menu it provides. It also offers **Reboot into UEFI firmware setup**,
+which uses GRUB's `fwsetup` command from the `efifwsetup` module. Keep that
+module in `GRUB_MODULES` in `config/arch/x86_64-efi.conf`.

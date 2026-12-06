@@ -52,7 +52,7 @@ for applet in "${sbin_applets[@]}"; do
     ln -sf ../bin/busybox "$stage/sbin/$applet"
 done
 
-for script in init lib.sh menu.sh info.sh mount.sh; do
+for script in init lib.sh menu.sh info.sh mount.sh firmware.sh; do
     cp "$ROOT/recovery/$script" "$stage/recovery/$script"
 done
 chmod +x "$stage/recovery/"*
