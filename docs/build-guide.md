@@ -1,7 +1,7 @@
 # Build guide
 
-> Status: Phase 0. The commands below describe the intended workflow; the
-> individual stages currently print "not implemented" placeholders.
+> Status: Phase 1. The x86-64 UEFI image and recovery stages are implemented;
+> the bootstrap toolchain and package-build stages still print placeholders.
 
 ## Prerequisites
 
@@ -17,6 +17,27 @@ $EDITOR config/build.conf
 
 Set `TARGET_ARCH`, kernel version, and package versions to taste. Committing a
 `build.conf` is optional — it is gitignored by design so local tweaks stay local.
+
+## Kernel version policy
+
+`KERNEL_VERSION` tracks the latest release on kernel.org's **stable** channel,
+currently **7.3.7** (2026-11-30). `KERNEL_URL` must match its major series
+(`v7.x`). Check <https://www.kernel.org/> before a build and update both values
+together when a new stable release appears. Do not use `-rc` mainline snapshots
+for images intended to be safe.
+
+Download both the tarball and its `.sign` file and verify the signature before
+building:
+
+```sh
+wget "$KERNEL_URL/linux-$KERNEL_VERSION.tar.xz"
+wget "$KERNEL_URL/linux-$KERNEL_VERSION.tar.sign"
+xz -dc "linux-$KERNEL_VERSION.tar.xz" | gpg --verify "linux-$KERNEL_VERSION.tar.sign" -
+```
+
+After changing versions, refresh the defconfig against the new source with
+`make olddefconfig` so renamed or removed options are resolved before saving
+`config/kernel/x86_64_efi_defconfig`.
 
 ## Building
 

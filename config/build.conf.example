@@ -17,8 +17,10 @@ HOST_CC="gcc"
 JOBS="$(nproc)"
 
 # Linux kernel
-KERNEL_VERSION="6.6.22"
-KERNEL_URL="https://cdn.kernel.org/pub/linux/kernel/v6.x"
+# Pinned to the latest stable-channel release from https://www.kernel.org/
+# (7.3.7, released 2026-11-30). Update KERNEL_VERSION and KERNEL_URL together.
+KERNEL_VERSION="7.3.7"
+KERNEL_URL="https://cdn.kernel.org/pub/linux/kernel/v7.x"
 KERNEL_CONFIG="config/kernel/x86_64_efi_defconfig"
 
 # Core userland versions
