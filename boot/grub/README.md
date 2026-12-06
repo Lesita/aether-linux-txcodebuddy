@@ -8,3 +8,7 @@ boot stage. Keep it free of comments: the early parser reports `#` lines as
 `Unknown command`. It finds the ESP by its FAT32 label (`AETHER-EFI`, defined
 in `config/arch/x86_64-efi.conf`), sets the module/config prefix, and loads the
 menu from `EFI/AETHER/grub.cfg`. Update it whenever that label changes.
+
+The menu itself has two top-level entries: `Aether Linux` (default boot) and
+`Aether Linux (Recovery)`, a submenu for recovery actions. Keep recovery
+placeholders inside that `submenu` block until their behaviour is defined.
