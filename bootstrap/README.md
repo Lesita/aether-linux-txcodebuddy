@@ -1,4 +1,5 @@
 # Bootstrap
+> Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 Host-side tooling and the cross-compilation toolchain.
 

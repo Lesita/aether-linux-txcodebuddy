@@ -1,4 +1,5 @@
 # GRUB configuration
+> Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 `grub.cfg` is the menu installed to `EFI/AETHER/grub.cfg` on the ESP. It is a
 normal GRUB config, so comments are fine.

@@ -1,4 +1,5 @@
 # Build guide
+> Language: English | [繁體中文（臺灣）](build-guide.zh-TW.md)
 
 > Status: Phase 1. The x86-64 UEFI image, recovery console and package pipeline
 > are implemented; the bootstrap toolchain and kernel build still print

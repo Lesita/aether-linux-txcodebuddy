@@ -1,4 +1,5 @@
 # Packages and installation classes
+> Language: English | [繁體中文（臺灣）](packages.zh-TW.md)
 
 Aether Linux ships software in three classes. The class is declared once in
 `config/packages.conf` and followed all the way through the image, the manifest,

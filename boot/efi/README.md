@@ -1,4 +1,5 @@
 # EFI boot layout
+> Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 Aether Linux boots on standard x86-64 UEFI firmware through the **fallback EFI
 application path**:

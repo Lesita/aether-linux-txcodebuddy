@@ -1,4 +1,5 @@
 # Architecture
+> Language: English | [繁體中文（臺灣）](architecture.zh-TW.md)
 
 Aether Linux follows a classic staged, from-scratch build pipeline. Each stage
 consumes only the outputs of earlier stages, which keeps the dependency graph

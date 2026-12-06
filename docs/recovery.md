@@ -1,4 +1,5 @@
 # Aether Linux Recovery Console
+> Language: English | [繁體中文（臺灣）](recovery.zh-TW.md)
 
 The recovery console is a minimal, self-contained Linux environment booted from
 an initramfs. It does not depend on the installed root filesystem, so it remains

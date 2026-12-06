@@ -1,4 +1,5 @@
 # Kernel
+> Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 Pinned Linux kernel source, patches, and configuration.
 

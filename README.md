@@ -1,4 +1,5 @@
 # Aether Linux
+> Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 > **Build the base. Own the stack.**
 
@@ -57,8 +58,10 @@ make test-x86_64-efi    # boot it in QEMU with OVMF
 
 See [docs/x86_64-efi.md](docs/x86_64-efi.md) for the boot path,
 [docs/packages.md](docs/packages.md) for package classes and installer rules,
-[docs/build-guide.md](docs/build-guide.md) for the walkthrough, and
-[docs/architecture.md](docs/architecture.md) for design decisions.
+[docs/build-guide.md](docs/build-guide.md) for the walkthrough,
+[docs/architecture.md](docs/architecture.md) for design decisions, and
+[docs/README.md](docs/README.md) for the bilingual document index and the
+documentation language policy.
 
 ## License
 

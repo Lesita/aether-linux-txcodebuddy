@@ -1,4 +1,5 @@
 # Root filesystem
+> Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 Staged target root filesystem. This is a plain directory tree that mirrors the
 final image layout; inspect it here before it is packed by the `image` stage.
