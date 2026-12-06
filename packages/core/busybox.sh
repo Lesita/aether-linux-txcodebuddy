@@ -8,9 +8,11 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib" && pwd)/common.s
 load_config
 
 version="${BUSYBOX_VERSION:-1.36.1}"
-url="${BUSYBOX_URL:-https://busybox.net/downloads/busybox-${version}.tar.bz2}"
+url="${PACKAGE_URL:-${BUSYBOX_URL:-https://busybox.net/downloads/busybox-${version}.tar.bz2}}"
 tarball="$ROOT/bootstrap/downloads/busybox-${version}.tar.bz2"
-build_dir="$ROOT/bootstrap/build/busybox-${version}"
+build_dir="$ROOT/bootstrap/build/busybox-${version}-src"
+# DESTDIR is set by scripts/packages.sh when producing a package archive.
+dest="${DESTDIR:-$ROOT/rootfs}"
 
 mkdir -p "$(dirname "$tarball")" "$ROOT/bootstrap/build"
 if [[ ! -f "$tarball" ]]; then
@@ -34,9 +36,11 @@ sed -i \
     .config
 
 make -j"${JOBS:-1}" CROSS_COMPILE="${CROSS_COMPILE:-${TARGET_TRIPLE}-}"
-make CONFIG_PREFIX="$ROOT/rootfs" install
+make CONFIG_PREFIX="$dest" install
 
-# rootfs/init is tracked in the repository; ensure it stays executable.
-chmod +x "$ROOT/rootfs/init"
+if [[ -z "${DESTDIR:-}" ]]; then
+    # rootfs/init is tracked in the repository; ensure it stays executable.
+    chmod +x "$ROOT/rootfs/init"
+fi
 
-log "busybox and applet links installed into rootfs/"
+log "busybox and applet links installed into $dest"

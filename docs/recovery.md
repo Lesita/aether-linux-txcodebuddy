@@ -30,6 +30,7 @@ recovery init instead of the installed OS's `/init`.
 | 6 | Reboot |
 | 7 | Power off |
 | 8 | Reboot into the UEFI firmware setup utility |
+| 9 | Manage software packages (`included`, `provisioned`, `persistent`) |
 | 0 | Restart the menu |
 
 ### Firmware setup reboot
@@ -44,6 +45,26 @@ the menu; the firmware's own boot menu can still be used.
 A GRUB submenu entry, **Reboot into UEFI firmware setup**, invokes GRUB's
 standard `fwsetup` command (module `efifwsetup`) for the same purpose before the
 OS starts.
+
+## Package management
+
+Option 9 opens `recovery/packages.sh`, a submenu backed by
+`packages/installer.sh`. It can list the packages on the DVD, install one into
+the mounted OS, remove one, and verify that persistent packages are still
+present. Install and remove require the installed OS to be mounted first
+(main menu option 2).
+
+The installer reads `EFI/AETHER/packages/manifest.txt` from the DVD and refuses
+to remove any package whose `locked` field is `yes`:
+
+```
+error: 'busybox' is a persistent package and cannot be removed by the installer.
+```
+
+Included packages are not pre-installed; they can be selected with **Install a
+package** after the OS is mounted. Provisioned and persistent packages are
+already installed in the OS image. The full class definitions and manifest
+format are documented in [packages.md](packages.md).
 
 ## System information tabs
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Aether Linux build driver. Dispatches to per-stage implementations.
 #
-# Usage: scripts/build.sh <bootstrap|kernel|rootfs|image|test|clean>
+# Usage: scripts/build.sh <bootstrap|kernel|rootfs|packages|image|test|clean>
 # For TARGET_ARCH=x86_64, 'image' and 'test' use the UEFI implementations.
 
 set -euo pipefail
@@ -12,7 +12,7 @@ stage="${1:-help}"
 
 case "$stage" in
     help)
-        echo "Usage: $0 <bootstrap|kernel|rootfs|image|test|clean>"
+        echo "Usage: $0 <bootstrap|kernel|rootfs|packages|image|test|clean>"
         echo "x86_64 targets use config/arch/x86_64-efi.conf for image and test."
         ;;
     bootstrap)
@@ -29,6 +29,11 @@ case "$stage" in
         load_config; ensure_dirs
         log "Building base root filesystem"
         not_implemented "rootfs"
+        ;;
+    packages)
+        load_config; ensure_dirs
+        log "Building package pool and installing OS packages"
+        exec "$ROOT/scripts/packages.sh" all
         ;;
     image)
         load_config; ensure_dirs

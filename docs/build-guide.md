@@ -1,7 +1,8 @@
 # Build guide
 
-> Status: Phase 1. The x86-64 UEFI image and recovery stages are implemented;
-> the bootstrap toolchain and package-build stages still print placeholders.
+> Status: Phase 1. The x86-64 UEFI image, recovery console and package pipeline
+> are implemented; the bootstrap toolchain and kernel build still print
+> placeholders.
 
 ## Prerequisites
 
@@ -45,6 +46,7 @@ After changing versions, refresh the defconfig against the new source with
 make bootstrap   # cross toolchain
 make kernel      # Linux kernel
 make rootfs      # base userland
+make packages    # archives + install provisioned/persistent into rootfs
 make image       # final bootable artifact in output/
 make test        # boot / smoke tests
 ```
@@ -58,15 +60,21 @@ make test-x86_64-efi   # QEMU + OVMF serial-console smoke test
 
 See [x86_64-efi.md](x86_64-efi.md) for the disk layout, firmware requirements,
 and instructions for writing the image to real hardware. The recovery initramfs
-built by `make image-x86_64-efi` is documented in [recovery.md](recovery.md).
+built by `make image-x86_64-efi` is documented in [recovery.md](recovery.md);
+package classes and installer rules are in [packages.md](packages.md).
 
 Alternatively call the driver directly: `scripts/build.sh <stage>`.
 
 ## Adding a package
 
-1. Add a recipe under `packages/core/` (or a new tier directory).
-2. Add a line to `config/packages.conf` with `name|version|url|recipe`.
-3. Add the package to the appropriate stage in `scripts/build.sh`.
+1. Add a recipe under `packages/core/`, `packages/net/`, `packages/extra/` or a
+   new tier directory. It must honour `DESTDIR`.
+2. Add `name|version|type|url|recipe` to `config/packages.conf`, where `type` is
+   `included`, `provisioned` or `persistent`.
+3. Run `make packages` and check `output/packages/manifest.txt`.
+
+No build-driver change is needed: the package pipeline reads the list directly.
+See [packages.md](packages.md) for the meaning of each class.
 
 ## Troubleshooting
 

@@ -52,9 +52,11 @@ for applet in "${sbin_applets[@]}"; do
     ln -sf ../bin/busybox "$stage/sbin/$applet"
 done
 
-for script in init lib.sh menu.sh info.sh tabs.sh mount.sh firmware.sh; do
+for script in init lib.sh menu.sh info.sh tabs.sh mount.sh firmware.sh packages.sh; do
     cp "$ROOT/recovery/$script" "$stage/recovery/$script"
 done
+# The package installer is shared with the host-side package tool.
+cp "$ROOT/packages/installer.sh" "$stage/recovery/installer.sh"
 chmod +x "$stage/recovery/"*
 
 log "Building recovery initramfs from $busybox_bin"

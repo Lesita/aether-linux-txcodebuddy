@@ -1,8 +1,21 @@
 # Packages
 
-Per-package build recipes. Each recipe is a shell script that downloads, configures,
-builds, and installs one component into the staging rootfs.
+Per-package build recipes. Each recipe is a shell script that downloads,
+configures, builds, and installs one component into a staging directory.
 
-- `core/` — base system packages (libc, shell, core utilities).
+| Directory | Contents |
+| --- | --- |
+| `core/` | Base system: musl, BusyBox, always-useful utilities |
+| `net/` | Network components (Dropbear SSH) |
+| `extra/` | Optional diagnostics shipped on the DVD only |
 
-The authoritative list of packages and versions is `config/packages.conf`.
+Recipes receive `DESTDIR` from `scripts/packages.sh` and must install into it.
+With `DESTDIR` unset they install into `rootfs/` for the legacy direct path.
+
+The authoritative list of packages, versions and installation classes is
+`config/packages.conf`. See [docs/packages.md](../docs/packages.md) for the
+`included`, `provisioned` and `persistent` classes and the installer's lock
+enforcement.
+
+`installer.sh` is the runtime package tool; it is copied into the recovery
+initramfs and driven by `recovery/packages.sh`.

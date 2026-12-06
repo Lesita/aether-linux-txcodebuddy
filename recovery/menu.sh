@@ -14,6 +14,7 @@ main_menu() {
         printf '   6) Reboot\n'
         printf '   7) Power off\n'
         printf '   8) Reboot into UEFI firmware setup\n'
+        printf '   9) Manage software packages\n'
         printf '\n'
         printf '   0) Restart this menu\n'
         printf '\n'
@@ -31,6 +32,7 @@ main_menu() {
             6) reboot -f ;;
             7) poweroff -f ;;
             8) /recovery/firmware.sh; pause ;;
+            9) /recovery/packages.sh ;;
             0) return ;;
             *) printf '\nInvalid selection.\n'; sleep 1 ;;
         esac

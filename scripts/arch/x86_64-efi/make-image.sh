@@ -3,8 +3,9 @@
 #
 # Layout:
 #   GPT
-#   [1] EFI System Partition  EF00  FAT32  (GRUB EFI app, kernel, recovery initramfs, menu)
-#   [2] Aether root filesystem 8300  ext4
+#   [1] EFI System Partition  EF00  FAT32  (GRUB EFI app, kernel, recovery
+#       initramfs, menu, and the installation package pool/manifest)
+#   [2] Aether root filesystem 8300  ext4  (provisioned + persistent packages)
 #
 # Requires: sgdisk (gdisk), mkfs.vfat (dosfstools), mcopy (mtools),
 #           grub-mkimage (grub-efi-amd64-bin), mke2fs (e2fsprogs).
@@ -49,6 +50,11 @@ cp "$ROOT/boot/grub/grub.cfg" "$esp_dir/$GRUB_CFG_ESP_PATH"
 log "Building recovery initramfs"
 "$SCRIPT_DIR/make-recovery-initramfs.sh"
 cp "$ROOT/$OUTPUT_DIR/recovery.cpio.gz" "$esp_dir/$RECOVERY_INITRAMFS"
+
+log "Building package pool and installing OS packages"
+"$ROOT/scripts/packages.sh" all
+"$ROOT/scripts/packages.sh" verify
+"$ROOT/scripts/packages.sh" stage "$esp_dir/$PACKAGE_DVD_PATH"
 
 read -r -a grub_modules <<< "$GRUB_MODULES"
 grub-mkimage \
@@ -97,6 +103,7 @@ Root:         sector $root_start, ${root_sectors} sectors, PARTUUID $ROOT_PARTUU
 Kernel:       $KERNEL_ESP_PATH
 Bootloader:   $BOOTX64_PATH
 Recovery:     $RECOVERY_INITRAMFS (rdinit=$RECOVERY_INIT)
+Package DVD:  $PACKAGE_DVD_PATH (pool/ + manifest.txt)
 Boot cmdline: $BOOT_CMDLINE
 EOF
 

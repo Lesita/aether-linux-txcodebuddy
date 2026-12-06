@@ -17,6 +17,15 @@ config/build.conf
 /bootstrap/downloads/
 /bootstrap/build/
 
+# Files installed into the staging rootfs by package recipes
+/rootfs/bin/
+/rootfs/sbin/
+/rootfs/lib/
+/rootfs/usr/bin/
+/rootfs/usr/lib/
+/rootfs/usr/sbin/
+/rootfs/var/lib/aether/
+
 # Editor/OS noise
 *.swp
 *~
