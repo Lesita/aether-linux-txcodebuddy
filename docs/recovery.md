@@ -45,20 +45,34 @@ A GRUB submenu entry, **Reboot into UEFI firmware setup**, invokes GRUB's
 standard `fwsetup` command (module `efifwsetup`) for the same purpose before the
 OS starts.
 
-## System information menu
+## System information tabs
 
-The information menu offers a full report plus individual sections:
+Option 1 opens `recovery/tabs.sh`, a full-screen tabbed view. The selected tab
+is shown in brackets, and the **Left** and **Right** arrow keys switch tabs
+immediately — no Enter is required. `h` and `l` work as fallbacks on terminals
+that do not send arrow-key sequences, and `q` returns to the main menu. The
+tabs wrap around at either end.
 
-- **CPU** — model, processor count, architecture, feature flags
-- **Memory** — `MemTotal`, `MemFree`, `MemAvailable`, buffers, cache, swap
-- **PCI devices** — bus addresses, vendor/device/class IDs from sysfs
-- **USB devices** — vendor/product IDs, manufacturer and product names
-- **I2C adapters and devices** — sysfs device names and `/dev/i2c-*` nodes
-- **Block devices and disks** — sysfs block devices, sizes, partitions, `fdisk -l`
-- **Network interfaces** — interface names and MAC addresses, `ifconfig -a`
-- **Firmware and board** — UEFI mode/bitness, DMI vendor/product/BIOS version
-- **Interrupts and modules** — `/proc/interrupts` and loaded modules
-- **Kernel version and recent messages** — `uname -a`, uptime, `dmesg` tail
+Tabs, in order:
+
+| Tab | Contents |
+| --- | --- |
+| **All** | Full report combining every section |
+| **CPU** | Model, processor count, architecture, feature flags |
+| **Mem** | `MemTotal`, `MemFree`, `MemAvailable`, buffers, cache, swap |
+| **PCI** | Bus addresses, vendor/device/class IDs from sysfs |
+| **USB** | Vendor/product IDs, manufacturer and product names |
+| **I2C** | Sysfs device names and `/dev/i2c-*` nodes |
+| **Disk** | Block devices, sizes, partitions, `fdisk -l` |
+| **Net** | Interface names and MAC addresses, `ifconfig -a` |
+| **FW** | UEFI mode/bitness, DMI vendor/product/BIOS version |
+| **IRQ** | `/proc/interrupts` and loaded modules |
+| **Kern** | `uname -a`, uptime, `dmesg` tail |
+
+The tab bar is rendered directly by the recovery shell. Input is read in
+non-canonical, no-echo mode with BusyBox `stty` and `dd`, so `ESC [ C` and
+`ESC [ D` (and `ESC O C/D`) are recognized as arrow keys. Terminal settings are
+restored with `stty sane` on exit.
 
 PCI, USB and I2C data come from sysfs, so no userspace tools such as `lspci` are
 needed inside the initramfs. I2C enumeration requires `CONFIG_I2C=y` in
