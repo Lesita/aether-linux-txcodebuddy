@@ -112,6 +112,36 @@ error: 'busybox' is a persistent package and cannot be removed by the installer.
 This is the enforcement point: the same manifest that declares the class is the
 one the installer reads, so the lock cannot drift from the image contents.
 
+## Installation media catalogue
+
+The installation DVD carries an optional software catalogue in addition to the
+minimal OS packages. Every catalogue package is `included`: it lives in the DVD
+pool, is not pre-installed into the OS image, and is installed on demand from
+recovery menu option **9**.
+
+| Group | Packages | Class |
+| --- | --- | --- |
+| KDE desktop | `kde-frameworks`, `kde-plasma`, `kde-gear`, `sddm` | `included` |
+| PKI | `aether-pki` (OpenSSL, GnuTLS, p11-kit) | `included` |
+| Smart cards | `aether-smartcard` (pcsc-lite, CCID, OpenSC) | `included` |
+| Secure Boot | `aether-secureboot` (sbsigntool, efitools, mokutil) | `included` |
+| Endpoint/MDM | `aether-mdm` (osquery, Fleet `fleetd`) | `included` |
+| Windows-compatible CLI | `aether-wintools` (`win` front end) | `included` |
+
+Install one after mounting the installed OS:
+
+```sh
+installer.sh install kde-plasma
+installer.sh install aether-secureboot
+```
+
+KDE and the security toolkits are large source builds. Their recipes expect
+Qt 6, a C/C++ toolchain, `meson`/`ninja`, `gnu-efi` (for efitools) and Go (for
+`fleetd`) in the build environment. Versions are pinned in
+`config/packages.conf`; update them together with the recipe component lists.
+See [windows-compat.md](windows-compat.md) for the command map provided by
+`aether-wintools`.
+
 ## BusyBox applets used
 
 `tar`, `rm`, `cp`, `grep`, `awk`, `sed`, `mkdir` and `find` are added to

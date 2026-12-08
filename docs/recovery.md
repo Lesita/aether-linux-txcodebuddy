@@ -64,8 +64,10 @@ error: 'busybox' is a persistent package and cannot be removed by the installer.
 
 Included packages are not pre-installed; they can be selected with **Install a
 package** after the OS is mounted. Provisioned and persistent packages are
-already installed in the OS image. The full class definitions and manifest
-format are documented in [packages.md](packages.md).
+already installed in the OS image. The DVD catalogue includes the optional KDE
+Plasma desktop, PKI, smart-card, Secure Boot and MDM toolkits, and the
+Windows-compatible `win` suite. The full class definitions and manifest format
+are documented in [packages.md](packages.md).
 
 ## System information tabs
 

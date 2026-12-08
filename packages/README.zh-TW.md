@@ -9,7 +9,10 @@
 | --- | --- |
 | `core/` | 基礎系統：musl、BusyBox、經常用到的工具程式 |
 | `net/` | 網路元件（Dropbear SSH） |
-| `extra/` | 僅隨 DVD 提供的選用診斷工具 |
+| `extra/` | 選用診斷工具與 Windows 相容的 `win` 命令列套件 |
+| `desktop/` | KDE Frameworks、Plasma、Gear 與 SDDM |
+| `security/` | PKI、智慧卡、Secure Boot 與端點／MDM 工具組 |
+| `lib/` | 共用的上游建置輔助函式（不是套件） |
 
 配方會從 `scripts/packages.sh` 收到 `DESTDIR`，且必須安裝到該目錄。
 若未設定 `DESTDIR`，則會依舊路徑安裝到 `rootfs/`。

@@ -60,8 +60,10 @@ error: 'busybox' is a persistent package and cannot be removed by the installer.
 ```
 
 Included 套件不會預先安裝；系統掛載後可用 **Install a package** 選擇安裝。
-Provisioned 與 persistent 套件已經安裝在作業系統映像檔中。完整的類型
-定義與清單格式請見 [packages.md](packages.md)。
+Provisioned 與 persistent 套件已經安裝在作業系統映像檔中。DVD 套件目錄
+包含選用的 KDE Plasma 桌面、PKI、智慧卡、Secure Boot 與 MDM 工具組，
+以及 Windows 相容的 `win` 命令列套件。完整的類型定義與清單格式請見
+[packages.md](packages.md)。
 
 ## 系統資訊分頁
 

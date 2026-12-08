@@ -8,7 +8,10 @@ configures, builds, and installs one component into a staging directory.
 | --- | --- |
 | `core/` | Base system: musl, BusyBox, always-useful utilities |
 | `net/` | Network components (Dropbear SSH) |
-| `extra/` | Optional diagnostics shipped on the DVD only |
+| `extra/` | Optional diagnostics and the Windows-compatible `win` suite |
+| `desktop/` | KDE Frameworks, Plasma, Gear and SDDM |
+| `security/` | PKI, smart card, Secure Boot and endpoint/MDM toolkits |
+| `lib/` | Shared upstream build helpers (not a package) |
 
 Recipes receive `DESTDIR` from `scripts/packages.sh` and must install into it.
 With `DESTDIR` unset they install into `rootfs/` for the legacy direct path.

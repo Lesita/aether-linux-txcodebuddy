@@ -65,6 +65,7 @@
 | 架構 | [architecture.md](architecture.md) | [architecture.zh-TW.md](architecture.zh-TW.md) |
 | 建置指南 | [build-guide.md](build-guide.md) | [build-guide.zh-TW.md](build-guide.zh-TW.md) |
 | 套件與安裝類型 | [packages.md](packages.md) | [packages.zh-TW.md](packages.zh-TW.md) |
+| Windows 相容命令列 | [windows-compat.md](windows-compat.md) | [windows-compat.zh-TW.md](windows-compat.zh-TW.md) |
 | 救援主控台 | [recovery.md](recovery.md) | [recovery.zh-TW.md](recovery.zh-TW.md) |
 | x86-64 UEFI 開機路徑 | [x86_64-efi.md](x86_64-efi.md) | [x86_64-efi.zh-TW.md](x86_64-efi.zh-TW.md) |
 | 開機設定 | [boot/README.md](../boot/README.md) | [boot/README.zh-TW.md](../boot/README.zh-TW.md) |

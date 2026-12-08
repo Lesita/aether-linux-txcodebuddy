@@ -21,8 +21,9 @@ Aether Linux 是一個從零開始打造的 Linux 發行版專案。目標是產
 內含 EFI 系統分割區、GRUB EFI 開機載入器、核心與精簡的 ext4 根檔案系統。
 救援用 initramfs 提供管理主控台，包含系統資訊、掛載／chroot 工具與套件管理。
 套件分為三種類型：`included`（僅存在於 DVD）、`provisioned`（DVD 加上
-作業系統映像檔）以及 `persistent`（此外還禁止安裝程式移除）。專案提供
-QEMU/OVMF 冒煙測試。bootstrap 工具鏈目前仍只是骨架。請參閱
+作業系統映像檔）以及 `persistent`（此外還禁止安裝程式移除）。安裝 DVD 另外提供選用的
+KDE Plasma 桌面、PKI／智慧卡／Secure Boot／MDM 工具組，以及
+Windows 相容的 `win` 命令列套件。專案提供 QEMU/OVMF 冒煙測試。bootstrap 工具鏈目前仍只是骨架。請參閱
 [docs/x86_64-efi.md](docs/x86_64-efi.md)、[docs/packages.md](docs/packages.md)
 與 [docs/recovery.md](docs/recovery.md)。
 

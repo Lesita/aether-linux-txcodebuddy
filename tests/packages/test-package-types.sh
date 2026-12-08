@@ -29,7 +29,10 @@ assert_grep() { grep -q "$1" "$2" || fail "expected '$1' in $2"; }
 
 # Upstream recipes need a cross toolchain; seed their staging trees so the
 # packaging logic can be exercised without one. Local recipes are built for real.
-for pkg in musl-1.2.4 busybox-1.36.1 dropbear-2024.86; do
+for pkg in musl-1.2.4 busybox-1.36.1 dropbear-2024.86 \
+           kde-frameworks-6.35.0 kde-plasma-6.8.0 kde-gear-26.12.0 sddm-0.21.0 \
+           aether-pki-3.5.4 aether-smartcard-2.3.1 aether-secureboot-0.9.5 \
+           aether-mdm-5.15.0; do
     d="$STAGE_ROOT/$pkg/destdir/usr/lib"
     mkdir -p "$d"
     printf '%s\n' "$pkg" > "$d/$pkg.marker"
@@ -49,10 +52,16 @@ assert_grep '^busybox|1.36.1|persistent|yes|' "$PKG_OUT/manifest.txt"
 assert_grep '^dropbear|2024.86|provisioned|no|' "$PKG_OUT/manifest.txt"
 assert_grep '^aether-utils|0.1.0|provisioned|no|' "$PKG_OUT/manifest.txt"
 assert_grep '^aether-diag|0.1.0|included|no|.*|no$' "$PKG_OUT/manifest.txt"
-[[ "$(grep -c '|yes|' "$PKG_OUT/manifest.txt")" -eq 2 ]] ||
-    fail "exactly two packages should be installed into the OS image"
-[[ "$(grep -c '|persistent|' "$PKG_OUT/manifest.txt")" -eq 2 ]] ||
-    fail "expected two persistent packages"
+expected_total=$(awk -F'|' '!/^#/ && NF >= 5' "$ROOT/config/packages.conf" | wc -l)
+expected_included=$(awk -F'|' '!/^#/ && $3 == "included"' "$ROOT/config/packages.conf" | wc -l)
+expected_installed=$((expected_total - expected_included))
+expected_persistent=$(awk -F'|' '!/^#/ && $3 == "persistent"' "$ROOT/config/packages.conf" | wc -l)
+[[ "$(grep -vc '^#' "$PKG_OUT/manifest.txt")" -eq "$expected_total" ]] ||
+    fail "manifest should list $expected_total packages"
+[[ "$(grep -c '|yes$' "$PKG_OUT/manifest.txt")" -eq "$expected_installed" ]] ||
+    fail "expected $expected_installed packages installed into the OS image"
+[[ "$(grep -c '|persistent|' "$PKG_OUT/manifest.txt")" -eq "$expected_persistent" ]] ||
+    fail "expected $expected_persistent persistent packages"
 
 printf '[3/5] Checking what entered the OS image\n'
 assert_file "$ROOTFS/var/lib/aether/packages/musl-1.2.4.installed"

@@ -108,6 +108,34 @@ error: 'busybox' is a persistent package and cannot be removed by the installer.
 這就是強制執行的位置：宣告類型的清單與安裝程式讀取的是同一份，
 因此鎖定狀態不會與映像檔內容產生偏差。
 
+## 安裝媒體套件目錄
+
+安裝 DVD 除了精簡的作業系統套件之外，還附帶一份選用軟體目錄。目錄中的
+每個套件都是 `included`：只存在於 DVD 套件池，不會預先安裝到作業系統
+映像檔，而是透過救援選單選項 **9** 依需求安裝。
+
+| 群組 | 套件 | 類型 |
+| --- | --- | --- |
+| KDE 桌面 | `kde-frameworks`、`kde-plasma`、`kde-gear`、`sddm` | `included` |
+| PKI | `aether-pki`（OpenSSL、GnuTLS、p11-kit） | `included` |
+| 智慧卡 | `aether-smartcard`（pcsc-lite、CCID、OpenSC） | `included` |
+| Secure Boot | `aether-secureboot`（sbsigntool、efitools、mokutil） | `included` |
+| 端點／MDM | `aether-mdm`（osquery、Fleet `fleetd`） | `included` |
+| Windows 相容命令列 | `aether-wintools`（`win` 前端） | `included` |
+
+掛載已安裝的作業系統後，即可安裝：
+
+```sh
+installer.sh install kde-plasma
+installer.sh install aether-secureboot
+```
+
+KDE 與各安全工具組都是大型原始碼建置。配方預期建置環境中要有 Qt 6、
+C/C++ 工具鏈、`meson`／`ninja`、`gnu-efi`（efitools 需要）與 Go
+（`fleetd` 需要）。版本鎖定在 `config/packages.conf`，更新時請一併調整
+配方中的元件清單。`aether-wintools` 提供的命令對照表請見
+[windows-compat.zh-TW.md](windows-compat.zh-TW.md)。
+
 ## 使用的 BusyBox applet
 
 `tar`、`rm`、`cp`、`grep`、`awk`、`sed`、`mkdir` 與 `find` 已加入

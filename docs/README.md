@@ -1,8 +1,5 @@
 # Documentation
 
-|   |   |
-| - | - |
-
 > Language: English | [繁體中文（臺灣）](README.zh-TW.md)
 
 Every document in this repository is provided in **both English and Traditional  
@@ -67,6 +64,7 @@ create them; do not edit those generated files directly.
 | Architecture                      | [architecture.md](architecture.md)            | [architecture.zh-TW.md](architecture.zh-TW.md)            |
 | Build guide                       | [build-guide.md](build-guide.md)              | [build-guide.zh-TW.md](build-guide.zh-TW.md)              |
 | Packages and installation classes | [packages.md](packages.md)                    | [packages.zh-TW.md](packages.zh-TW.md)                    |
+| Windows-compatible command line | [windows-compat.md](windows-compat.md) | [windows-compat.zh-TW.md](windows-compat.zh-TW.md) |
 | Recovery console                  | [recovery.md](recovery.md)                    | [recovery.zh-TW.md](recovery.zh-TW.md)                    |
 | x86-64 UEFI boot path             | [x86\_64-efi.md](x86_64-efi.md)               | [x86\_64-efi.zh-TW.md](x86_64-efi.zh-TW.md)               |
 | Boot configuration                | [boot/README.md](../boot/README.md)           | [boot/README.zh-TW.md](../boot/README.zh-TW.md)           |

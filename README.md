@@ -21,7 +21,9 @@ with an EFI System Partition, GRUB EFI loader, kernel, and a minimal ext4 rootfs
 A recovery initramfs provides a management console with system information,
 mount/chroot tools, and package management. Packages are classified as
 `included` (DVD only), `provisioned` (DVD + OS image) or `persistent` (also
-locked against removal by the installer). A QEMU/OVMF smoke test is available.
+locked against removal by the installer). The installation DVD also carries an
+optional KDE Plasma desktop, PKI / smart-card / Secure Boot / MDM toolkits, and
+a Windows-compatible `win` command suite. A QEMU/OVMF smoke test is available.
 The bootstrap toolchain is still a skeleton. See [docs/x86_64-efi.md](docs/x86_64-efi.md),
 [docs/packages.md](docs/packages.md) and [docs/recovery.md](docs/recovery.md).
 

@@ -1,0 +1,473 @@
+#!/bin/sh
+# Architecture design: Li Ao <opensource@s.aoo.bike>
+# win - Windows-compatible command-line front end for Aether Linux.
+#
+# Each subcommand maps a familiar Windows command to the closest Linux tool.
+# Missing tools are reported instead of silently doing nothing.
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+need() {
+    if ! have "$1"; then
+        printf 'win: required tool not found: %s\n' "$1" >&2
+        printf 'win: install the matching package from the Aether installation DVD.\n' >&2
+        exit 127
+    fi
+}
+
+sysinfo() {
+    printf 'Host:        %s\n' "$(hostname 2>/dev/null || echo unknown)"
+    printf 'OS:          %s\n' "$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '\"')"
+    printf 'Kernel:      %s\n' "$(uname -srm)"
+    printf 'Uptime:      %s\n' "$(uptime 2>/dev/null | sed 's/^ *//')"
+    if have lscpu; then
+        printf 'CPU:         %s\n' "$(lscpu | sed -n 's/^Model name: *//p' | head -n 1)"
+    fi
+    if [ -r /proc/meminfo ]; then
+        printf 'Memory:      %s\n' "$(grep -m1 '^MemTotal' /proc/meminfo)"
+    fi
+    printf 'Arch:        %s\n' "$(uname -m)"
+}
+
+show_list() {
+    cat <<'EOF'
+Windows command      Aether Linux implementation
+-------------------  ---------------------------------------------
+ipconfig             ip -brief addr / ifconfig -a
+route print          ip route
+netstat              ss -tulpn / netstat
+arp -a               ip neigh
+nslookup HOST        dig +short / getent hosts
+ping HOST            ping -c 4
+tracert HOST         traceroute / tracepath
+pathping HOST        mtr -r -c 10
+tasklist             ps -eo pid,user,pcpu,pmem,comm
+taskkill /PID N /F   kill -TERM / -KILL
+services             systemctl list-units --type=service
+sc query NAME        systemctl status NAME
+eventvwr             journalctl -xe
+wevtutil             journalctl
+systeminfo           uname, lscpu, /proc/meminfo
+whoami               id -un
+hostname             hostname
+ver                  uname -r
+winver               /etc/os-release
+dir                  ls -la
+copy / xcopy         cp -a
+move                 mv
+del                  rm -i
+mkdir / rmdir        mkdir -p / rmdir
+type                 cat
+more                 less / cat
+findstr              grep -n
+where                command -v
+cls                  clear
+shutdown /r|/s|/h    systemctl reboot|poweroff|halt
+runas                sudo / pkexec
+diskpart             lsblk -f, fdisk -l
+chkdsk DEVICE        fsck -f
+format DEVICE        mkfs.ext4
+vol                  blkid / lsblk -f
+mountvol             mount
+attrib               lsattr
+icacls               getfacl / setfacl
+takeown              chown
+driverquery          lspci -k, lsusb -t, lsmod
+devmgmt              lspci, lsusb, lsmod
+wmic                 dmidecode / lshw
+msinfo32             inxi -F / systeminfo
+perfmon              vmstat / sar
+resmon / taskmgr     plasma-systemmonitor / htop / top
+cleanmgr             du -sh, journalctl --vacuum-size
+defrag               fstrim -av
+bcdedit              efibootmgr -v
+bootrec              efibootmgr, grub-install
+powercfg             upower -d / powertop
+netsh wlan            nmcli dev wifi
+netsh advfirewall    ufw status / nft list ruleset
+net use              mount -t cifs
+net user             passwd / useradd
+net localgroup       groupadd / gpasswd
+schtasks             crontab -l, systemctl list-timers
+at                   at
+klist                klist
+gpupdate/gpresult    realmd / sssd tooling
+auditpol             auditctl -l
+certmgr              p11-kit list-modules / trust list
+cipher               cryptsetup
+robocopy             rsync -a --info=progress2
+comp                 gzip -k
+compact              xz -k
+expand               cabextract
+fc                   diff -u
+clip                 wl-copy / xclip
+calc                 qalc / bc -l
+notepad              kate / vi
+explorer             dolphin
+control              systemsettings
+mstsc                remmina / xfreerdp
+EOF
+}
+
+cmd="${1:-help}"
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+    help|-h|--help)
+        cat <<'EOF'
+win - Windows-compatible command-line front end for Aether Linux
+
+Usage: win <command> [arguments]
+
+Run "win list" for the full Windows command map. Examples:
+  win ipconfig
+  win ipconfig /all
+  win tasklist
+  win taskkill /PID 1234 /F
+  win nslookup example.org
+  win shutdown /r
+
+This tool only translates commands. It does not emulate the Windows kernel.
+EOF
+        ;;
+    list)
+        show_list
+        ;;
+    ipconfig)
+        if [ "${1:-}" = "/all" ]; then
+            if have ip; then ip addr; else need ifconfig; ifconfig -a; fi
+        else
+            if have ip; then ip -brief addr; else need ifconfig; ifconfig -a; fi
+        fi
+        ;;
+    route)
+        if have ip; then ip route; else need netstat; netstat -rn; fi
+        ;;
+    netstat)
+        if have ss; then ss -tulpn; else need netstat; netstat -tulpn; fi
+        ;;
+    arp)
+        if have ip; then ip neigh; else need arp; arp -a; fi
+        ;;
+    nslookup)
+        host="${1:?host required}"
+        if have dig; then dig +short "$host"
+        elif have getent; then getent hosts "$host"
+        else need nslookup; nslookup "$host"; fi
+        ;;
+    ping)
+        count=4
+        if [ "${1:-}" = "-n" ]; then count="${2:-4}"; shift 2; fi
+        need ping
+        ping -c "$count" "${1:?host required}"
+        ;;
+    tracert)
+        if have traceroute; then traceroute "${1:?host required}"
+        elif have tracepath; then tracepath "${1:?host required}"
+        else printf 'win: install traceroute or iputils-tracepath\n' >&2; exit 127; fi
+        ;;
+    pathping)
+        need mtr
+        mtr -r -c 10 "${1:?host required}"
+        ;;
+    tasklist)
+        if have ps; then
+            ps -eo pid,user,pcpu,pmem,comm 2>/dev/null || ps aux
+        else
+            need ps
+        fi
+        ;;
+    taskkill)
+        pid=""
+        force=0
+        while [ $# -gt 0 ]; do
+            case "$1" in
+                /PID) pid="${2:-}"; shift 2 ;;
+                /F) force=1; shift ;;
+                *) shift ;;
+            esac
+        done
+        [ -n "$pid" ] || { printf 'usage: win taskkill /PID <pid> [/F]\n' >&2; exit 2; }
+        if [ "$force" -eq 1 ]; then kill -KILL "$pid"; else kill -TERM "$pid"; fi
+        ;;
+    services)
+        if have systemctl; then systemctl list-units --type=service --all
+        else need service; service --status-all; fi
+        ;;
+    sc)
+        sub="${1:-}"; shift || true
+        case "$sub" in
+            query) need systemctl; systemctl status "${1:?service required}" ;;
+            start|stop|restart) need systemctl; systemctl "$sub" "${1:?service required}" ;;
+            *) printf 'usage: win sc <query|start|stop|restart> <service>\n' >&2; exit 2 ;;
+        esac
+        ;;
+    eventvwr)
+        if have journalctl; then journalctl -xe --no-pager; else need dmesg; dmesg | tail -n 100; fi
+        ;;
+    wevtutil)
+        need journalctl
+        journalctl -n "${1:-50}" --no-pager
+        ;;
+    systeminfo)
+        sysinfo
+        ;;
+    whoami)
+        id -un 2>/dev/null || whoami
+        ;;
+    hostname)
+        hostname
+        ;;
+    ver)
+        printf 'Aether Linux kernel %s\n' "$(uname -r)"
+        ;;
+    winver)
+        if [ -r /etc/os-release ]; then cat /etc/os-release; else uname -a; fi
+        ;;
+    dir)
+        ls -la "${1:-.}"
+        ;;
+    copy|xcopy)
+        need cp
+        cp -a "${1:?source required}" "${2:?destination required}"
+        ;;
+    move)
+        need mv
+        mv "${1:?source required}" "${2:?destination required}"
+        ;;
+    del|erase)
+        need rm
+        rm -i -- "$@"
+        ;;
+    mkdir)
+        mkdir -p "$@"
+        ;;
+    rmdir)
+        rmdir "$@"
+        ;;
+    type)
+        need cat
+        cat "$@"
+        ;;
+    more)
+        if have less; then less "$@"; else need cat; cat "$@"; fi
+        ;;
+    findstr)
+        need grep
+        grep -n -- "$@"
+        ;;
+    where)
+        command -v "${1:?command required}" || {
+            printf 'win: %s not found\n' "$1" >&2; exit 1;
+        }
+        ;;
+    cls)
+        if have clear; then clear; else printf '\033[H\033[J'; fi
+        ;;
+    shutdown)
+        action=poweroff
+        for arg in "$@"; do
+            case "$arg" in
+                /r) action=reboot ;;
+                /s) action=poweroff ;;
+                /h) action=halt ;;
+            esac
+        done
+        if have systemctl; then systemctl "$action"; else "$action" -f; fi
+        ;;
+    runas)
+        if have sudo; then sudo "$@"
+        elif have pkexec; then pkexec "$@"
+        else printf 'win: install sudo or polkit\n' >&2; exit 127; fi
+        ;;
+    diskpart)
+        if have lsblk; then lsblk -f; fi
+        if [ "$(id -u)" -eq 0 ] && have fdisk; then fdisk -l; fi
+        ;;
+    chkdsk)
+        need fsck
+        fsck -f "${1:?device required}"
+        ;;
+    format)
+        need mkfs.ext4
+        mkfs.ext4 "${1:?device required}"
+        ;;
+    vol)
+        if [ -n "${1:-}" ] && have blkid; then blkid "$1"
+        elif have lsblk; then lsblk -f
+        else printf 'win: install util-linux (lsblk/blkid)\n' >&2; exit 127; fi
+        ;;
+    mountvol)
+        need mount
+        mount "$@"
+        ;;
+    attrib)
+        need lsattr
+        lsattr "$@"
+        ;;
+    icacls)
+        if have getfacl; then getfacl "$@"; else printf 'win: install acl\n' >&2; exit 127; fi
+        ;;
+    takeown)
+        need chown
+        chown "$@"
+        ;;
+    driverquery|devmgmt)
+        have lspci && lspci -k
+        have lsusb && lsusb -t
+        have lsmod && lsmod
+        ;;
+    wmic)
+        if have dmidecode && [ "$(id -u)" -eq 0 ]; then dmidecode -q
+        elif have lshw; then lshw -short
+        else printf 'win: install dmidecode or lshw (root for full data)\n' >&2; exit 127; fi
+        ;;
+    msinfo32)
+        if have inxi; then inxi -F
+        else sysinfo; fi
+        ;;
+    perfmon)
+        if have vmstat; then vmstat 1 5
+        elif have sar; then sar 1 5
+        else printf 'win: install procps-ng or sysstat\n' >&2; exit 127; fi
+        ;;
+    resmon|taskmgr)
+        if have plasma-systemmonitor; then plasma-systemmonitor
+        elif have htop; then htop
+        else need top; top; fi
+        ;;
+    cleanmgr)
+        du -sh "${1:-/var}" 2>/dev/null
+        if have journalctl; then
+            printf 'To reclaim journal space: journalctl --vacuum-size=100M\n'
+        fi
+        ;;
+    defrag)
+        need fstrim
+        fstrim -av
+        ;;
+    bcdedit)
+        need efibootmgr
+        efibootmgr -v
+        ;;
+    bootrec)
+        if have efibootmgr; then efibootmgr -v; fi
+        printf 'To reinstall the bootloader: grub-install --target=x86_64-efi --efi-directory=/boot/efi\n'
+        ;;
+    powercfg)
+        if have upower; then upower -d
+        elif [ -d /sys/class/power_supply ]; then
+            for supply in /sys/class/power_supply/*; do
+                [ -r "$supply/status" ] && printf '%s: %s\n' "${supply##*/}" "$(cat "$supply/status")"
+            done
+        else printf 'win: no power supply information available\n' >&2; fi
+        ;;
+    netsh)
+        sub="${1:-}"; shift || true
+        case "$sub" in
+            wlan) if have nmcli; then nmcli dev wifi list; else need iw; iw dev; fi ;;
+            advfirewall)
+                if have ufw; then ufw status verbose
+                elif have nft; then nft list ruleset
+                else printf 'win: install ufw or nftables\n' >&2; exit 127; fi ;;
+            *) printf 'usage: win netsh <wlan|advfirewall> ...\n' >&2; exit 2 ;;
+        esac
+        ;;
+    net)
+        sub="${1:-}"; shift || true
+        case "$sub" in
+            use)
+                need mount
+                mkdir -p "${2:-/mnt/share}"
+                mount -t cifs "${1:?UNC path required}" "${2:-/mnt/share}" ;;
+            user)
+                if [ -n "${1:-}" ]; then passwd "$1"; else passwd; fi ;;
+            localgroup)
+                need groupadd
+                groupadd "$@" ;;
+            *) printf 'usage: win net <use|user|localgroup> ...\n' >&2; exit 2 ;;
+        esac
+        ;;
+    schtasks)
+        if have crontab; then crontab -l 2>/dev/null; fi
+        if have systemctl; then systemctl list-timers --all --no-pager; fi
+        ;;
+    at)
+        need at
+        at "$@"
+        ;;
+    klist)
+        need klist
+        klist
+        ;;
+    gpupdate|gpresult)
+        printf 'Group Policy has no direct equivalent. Use realmd/sssd for domain policy:\n'
+        printf '  realm list\n  sssctl domain-status <domain>\n'
+        ;;
+    auditpol)
+        if have auditctl; then auditctl -l; else printf 'win: install auditd\n' >&2; exit 127; fi
+        ;;
+    certmgr)
+        if have p11-kit; then p11-kit list-modules
+        elif have trust; then trust list
+        else need openssl; openssl version -a; fi
+        ;;
+    cipher)
+        printf 'Disk encryption is provided by cryptsetup/LUKS:\n'
+        printf '  cryptsetup status <name>\n  cryptsetup luksDump <device>\n'
+        ;;
+    robocopy)
+        need rsync
+        rsync -a --info=progress2 "${1:?source required}" "${2:?destination required}"
+        ;;
+    comp)
+        need gzip
+        gzip -k "${1:?file required}"
+        ;;
+    compact)
+        need xz
+        xz -k "${1:?file required}"
+        ;;
+    expand)
+        need cabextract
+        cabextract "${1:?file required}"
+        ;;
+    fc)
+        need diff
+        diff -u "${1:?first file required}" "${2:?second file required}"
+        ;;
+    clip)
+        if have wl-copy; then wl-copy
+        elif have xclip; then xclip -selection clipboard
+        else printf 'win: install wl-clipboard or xclip\n' >&2; exit 127; fi
+        ;;
+    calc)
+        if have qalc; then qalc "$@"
+        elif have bc; then bc -l
+        else printf 'win: install qalc or bc\n' >&2; exit 127; fi
+        ;;
+    notepad)
+        if have kate; then kate "$@"
+        elif have vi; then vi "$@"
+        else need nano; nano "$@"; fi
+        ;;
+    explorer)
+        if have dolphin; then dolphin "$@"
+        else ls -la "${1:-.}"; fi
+        ;;
+    control)
+        if have systemsettings; then systemsettings
+        elif have kcmshell6; then kcmshell6 --list
+        else printf 'win: install the KDE Plasma desktop package\n' >&2; exit 127; fi
+        ;;
+    mstsc)
+        if have remmina; then remmina
+        elif have xfreerdp; then xfreerdp
+        else printf 'win: install remmina or freerdp\n' >&2; exit 127; fi
+        ;;
+    *)
+        printf 'win: unknown command: %s\n' "$cmd" >&2
+        printf 'Run "win list" to see available commands.\n' >&2
+        exit 2
+        ;;
+esac
