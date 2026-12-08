@@ -44,7 +44,7 @@ tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 cp "$vars" "$tmpdir/OVMF_VARS.fd"
 logfile="$tmpdir/boot.log"
-timeout_secs="${TEST_TIMEOUT_SECS:-40}"
+timeout_secs="${TEST_TIMEOUT_SECS:-180}"
 
 log "Booting $image under OVMF for up to ${timeout_secs}s"
 

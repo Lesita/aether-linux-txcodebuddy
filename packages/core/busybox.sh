@@ -36,7 +36,14 @@ sed -i \
     -e 's/^# CONFIG_HOSTNAME is not set/CONFIG_HOSTNAME=y/' \
     .config
 
-make -j"${JOBS:-1}" CROSS_COMPILE="${CROSS_COMPILE:-${TARGET_TRIPLE}-}"
+# Linux 7.x removed the CBQ classifier from the UAPI headers, so the BusyBox
+# `tc` applet no longer compiles. Traffic control is not part of the base
+# userland; drop the applet instead of pinning an old kernel header set.
+sed -i -e 's/^CONFIG_TC=y/# CONFIG_TC is not set/' .config
+
+toolchain="$ROOT/bootstrap/toolchain/musl/bin/musl-gcc"
+[[ -x "$toolchain" ]] || die "musl toolchain missing: $toolchain (run 'make bootstrap' first)"
+make -j"${JOBS:-$(nproc)}" CC="$toolchain" HOSTCC=gcc
 make CONFIG_PREFIX="$dest" install
 
 if [[ -z "${DESTDIR:-}" ]]; then

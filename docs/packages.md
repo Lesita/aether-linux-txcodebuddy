@@ -112,35 +112,44 @@ error: 'busybox' is a persistent package and cannot be removed by the installer.
 This is the enforcement point: the same manifest that declares the class is the
 one the installer reads, so the lock cannot drift from the image contents.
 
-## Installation media catalogue
+## Shipped catalogue
 
-The installation DVD carries an optional software catalogue in addition to the
-minimal OS packages. Every catalogue package is `included`: it lives in the DVD
-pool, is not pre-installed into the OS image, and is installed on demand from
-recovery menu option **9**.
+`config/packages.conf` lists only packages that actually build in this tree.
+Every entry must produce a real archive, otherwise `make packages` fails, so
+the catalogue cannot drift away from what the DVD contains.
 
-| Group | Packages | Class |
-| --- | --- | --- |
-| KDE desktop | `kde-frameworks`, `kde-plasma`, `kde-gear`, `sddm` | `included` |
-| PKI | `aether-pki` (OpenSSL, GnuTLS, p11-kit) | `included` |
-| Smart cards | `aether-smartcard` (pcsc-lite, CCID, OpenSC) | `included` |
-| Secure Boot | `aether-secureboot` (sbsigntool, efitools, mokutil) | `included` |
-| Endpoint/MDM | `aether-mdm` (osquery, Fleet `fleetd`) | `included` |
-| Windows-compatible CLI | `aether-wintools` (`win` front end) | `included` |
+| Package | Version | Class | Archive |
+| --- | --- | --- | --- |
+| `musl` | 1.2.4 | `persistent` | 1.1 MiB — runtime, static libc, headers |
+| `busybox` | 1.36.1 | `persistent` | 1.3 MiB — 400 applets, static |
+| `dropbear` | 2024.86 | `provisioned` | 597 KiB — SSH server, client, key tools |
+| `aether-utils` | 0.1.0 | `provisioned` | 640 B — `aether-release`, `aether-pkg` |
+| `aether-diag` | 0.1.0 | `included` | 571 B — `aether-hwinfo` |
+| `aether-wintools` | 0.1.0 | `included` | 4.7 KiB — the `win` command map |
 
-Install one after mounting the installed OS:
+The pool is 3.0 MiB in total and is committed under
+`artifacts/packages/x86_64/` together with `manifest.txt`.
+
+Install an `included` package after mounting the installed OS:
 
 ```sh
-installer.sh install kde-plasma
-installer.sh install aether-secureboot
+installer.sh install aether-wintools
+installer.sh install aether-diag
 ```
 
-KDE and the security toolkits are large source builds. Their recipes expect
-Qt 6, a C/C++ toolchain, `meson`/`ninja`, `gnu-efi` (for efitools) and Go (for
-`fleetd`) in the build environment. Versions are pinned in
-`config/packages.conf`; update them together with the recipe component lists.
-See [windows-compat.md](windows-compat.md) for the command map provided by
-`aether-wintools`.
+## Roadmap: desktop and security stacks
+
+`packages/desktop/` and `packages/security/` contain recipes for KDE Plasma,
+SDDM, and PKI / smart-card / Secure Boot / MDM toolkits. They are **not** in
+`config/packages.conf`, because they do not build end to end yet: they need
+Qt 6, a C++ toolchain, `meson`/`ninja`, `gnu-efi` and Go in the build
+environment, none of which the musl bootstrap provides today.
+
+They were listed as shipped in an earlier revision of this document. That was
+wrong: the catalogue advertised packages the DVD did not contain. A package
+returns to `config/packages.conf` when its recipe builds a real archive and
+`make packages` passes with it. See [windows-compat.md](windows-compat.md) for
+the command map `aether-wintools` provides.
 
 ## BusyBox applets used
 

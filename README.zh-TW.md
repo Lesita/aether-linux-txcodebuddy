@@ -4,67 +4,111 @@
 
 > **打造底層，掌握整個技術堆疊。**
 
-Aether Linux 是一個從零開始打造的 Linux 發行版專案。目標是產生一個小巧、
-易於理解、完全可重現的作業系統映像檔，所有內容直接由原始碼建置，
-不依賴任何未經驗證的二進位套件。
+Aether Linux 是從零開始打造的 Linux 發行版。它不是「會幫你安裝某個發行版」的
+腳本集合：本儲存庫直接承載發行版本體——編譯完成的 kernel、編譯完成的靜態
+userland、真實的套件壓縮檔，以及救援用 initramfs——外加產出這些東西的建置系統。
 
 ## 專案目標
 
 - **可重現建置** — 相同的輸入永遠產生相同的映像檔。
 - **精簡且易讀** — 映像檔中的每個元件都有已知的來源。
 - **教育性** — 建置流程從頭到尾都有文件說明，而且易於動手修改。
-- **自我建置** — 完成 bootstrap 之後，Aether 可以重新建置自己。
+- **自我託管** — 完成 bootstrap 之後，Aether 能重建自己。
 
-## 專案現況
+## 專案狀態
 
-**第一階段 — x86-64 UEFI 開機路徑。** 本專案會組裝一個 GPT 磁碟映像檔，
-內含 EFI 系統分割區、GRUB EFI 開機載入器、核心與精簡的 ext4 根檔案系統。
-救援用 initramfs 提供管理主控台，包含系統資訊、掛載／chroot 工具與套件管理。
-套件分為三種類型：`included`（僅存在於 DVD）、`provisioned`（DVD 加上
-作業系統映像檔）以及 `persistent`（此外還禁止安裝程式移除）。安裝 DVD 另外提供選用的
-KDE Plasma 桌面、PKI／智慧卡／Secure Boot／MDM 工具組，以及
-Windows 相容的 `win` 命令列套件。專案提供 QEMU/OVMF 冒煙測試。bootstrap 工具鏈目前仍只是骨架。請參閱
-[docs/x86_64-efi.md](docs/x86_64-efi.md)、[docs/packages.md](docs/packages.md)
-與 [docs/recovery.md](docs/recovery.md)。
+**Phase 2 — 發行版已可開機。** GPT/UEFI 磁碟映像與 UEFI 安裝 DVD 皆由原始碼建置，
+並已在 QEMU + OVMF 中驗證：
+
+```
+Linux aether 7.3.8-aether #2 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux
+aether login: root
+~ # aether-release
+Aether Linux 0.1.0-dev (aether)
+~ # aether-pkg
+NAME             VERSION    TYPE
+aether-utils     0.1.0      provisioned
+busybox          1.36.1     persistent
+dropbear         2024.86    provisioned
+musl             1.2.4      persistent
+~ # df -h /
+/dev/root               402.3M     17.9M    353.2M   5% /
+```
+
+目前已真實存在者：
+
+| 元件 | 版本 | 狀態 |
+| --- | --- | --- |
+| Linux kernel | 7.3.8 | 由 kernel.org 原始碼建置、校驗和已驗證、32 個模組 |
+| musl libc | 1.2.4 | 作為系統工具鏈與執行期函式庫建置 |
+| BusyBox userland | 1.36.1 | 靜態連結、400 個 applet、無動態相依 |
+| Dropbear SSH | 2024.86 | 靜態連結，已 provision 進映像 |
+| 救援主控台 | — | 由 initramfs 開機，9 項管理選單 |
+| 套件池 | 6 個套件 | 真實 `.tar.gz` 壓縮檔 + manifest + 校驗和 |
+| 磁碟映像 | 512 MiB | GPT、ESP（FAT32）+ ext4 根分割區，可開機到登入提示 |
+| 安裝 DVD | 23 MiB | UEFI El Torito ISO，開機進入救援主控台 |
+
+bootstrap 工具鏈、kernel、rootfs 與媒體組裝階段皆已實作；桌面與安全工具組仍屬
+roadmap（見 [docs/packages.zh-TW.md](docs/packages.zh-TW.md)）。
+
+## 已交付的產出物
+
+`artifacts/` 已提交進本儲存庫，讓發行版存在於版本控制中，而非只存在於建置機器上。
+`artifacts/SHA256SUMS` 與 `artifacts/INVENTORY.txt` 由 `make publish` 產生。
+
+| 路徑 | 大小 | 內容 |
+| --- | --- | --- |
+| `artifacts/kernel/7.3.8-aether/` | 12.4 MiB | `bzImage`、`System.map.xz`、解析後設定、模組樹、建置履歷 |
+| `artifacts/userland/x86_64/` | 2.8 MiB | 靜態 `busybox` 與 `dropbear` 執行檔 |
+| `artifacts/initramfs/x86_64/` | 1.2 MiB | `recovery.cpio.gz` |
+| `artifacts/packages/x86_64/` | 3.0 MiB | 套件池 + `manifest.txt` |
+
+512 MiB 磁碟映像與 23 MiB DVD 以 GitHub release 附件形式發布，不納入提交，因為
+512 MiB 的二進位檔不適合放進 Git 歷史。詳見
+[docs/artifacts.zh-TW.md](docs/artifacts.zh-TW.md)。
 
 ## 儲存庫結構
 
 | 路徑 | 用途 |
 | --- | --- |
-| `bootstrap/` | 建置主機端工具與初始交叉編譯工具鏈。 |
-| `kernel/` | 核心原始碼、版本鎖定、修補檔與 defconfig。 |
-| `packages/` | 套件配方、套件清單與執行期安裝程式。 |
-| `rootfs/` | 暫存的目標根檔案系統。 |
-| `scripts/` | 建置流程編排共用的 shell 輔助函式。 |
-| `boot/` | GRUB EFI／傳統 BIOS 設定與 EFI 備援路徑說明。 |
-| `recovery/` | initramfs 管理主控台：選單、系統資訊、掛載／chroot 工具。 |
-| `config/` | 全域建置設定、套件清單、核心 defconfig 與 `arch/` 目標設定。 |
-| `tools/` | 建置時使用的 host 端工具程式。 |
-| `output/` | 產生的構件（不納入版本控制）。 |
-| `tests/` | 映像檔開機與回歸測試。 |
-| `docs/` | 架構與建置文件（含繁體中文版本索引）。 |
+| `artifacts/` | **已提交的建置產出**：kernel、userland、initramfs、套件池。 |
+| `bootstrap/` | musl 工具鏈建置、上游 tarball 下載、建置目錄。 |
+| `kernel/` | kernel 原始碼說明、patch 與版本鎖定。 |
+| `packages/` | 套件配方、套件清單與執行期安裝器。 |
+| `rootfs/` | 暫存目標根檔案系統（`/etc`、`/init`、已安裝二進位檔）。 |
+| `scripts/` | 建置流程：`stages/`、`arch/x86_64-efi/`、共用函式。 |
+| `boot/` | GRUB 設定：已安裝系統選單、DVD 選單、內嵌 stub。 |
+| `recovery/` | initramfs 管理主控台：選單、系統資訊、掛載/chroot 工具。 |
+| `config/` | 全域建置設定、套件清單、kernel defconfig 與 fragment。 |
+| `tools/` | 建置用宿主端工具。 |
+| `output/` | 產生的媒體檔（不納入版本控制）。 |
+| `tests/` | 映像開機與回歸測試。 |
+| `docs/` | 架構與建置文件。 |
 
 ## 快速開始
 
 ```sh
 cp config/build.conf.example config/build.conf
-make help
-make bootstrap     # 建置 host 端工具鏈
-make rootfs        # 建置基礎根檔案系統
-make packages      # 建立套件封存檔，並將 provisioned/persistent 安裝到 rootfs
-make kernel        # 建置核心
-make image         # 組裝可開機映像檔（含安裝 DVD）
-make image-x86_64-efi   # GPT + EFI 系統分割區磁碟映像檔
-make test-x86_64-efi    # 使用 QEMU 與 OVMF 開機測試
+make bootstrap     # musl 工具鏈 + Linux UAPI 標頭
+make rootfs        # 靜態 BusyBox userland 安裝進 rootfs/
+make packages      # 產生真實套件壓縮檔；安裝 provisioned/persistent
+make kernel        # Linux 7.3.8 -> output/x86_64/bzImage
+make image         # 512 MiB GPT/UEFI 磁碟映像
+make dvd           # 23 MiB UEFI 安裝 DVD
+make publish       # 將產出複製到 artifacts/
+make test-x86_64-efi   # 以 QEMU + OVMF 開機，期待出現登入提示
 ```
 
-開機流程請見 [docs/x86_64-efi.md](docs/x86_64-efi.md)，套件類型與安裝程式
-規則請見 [docs/packages.md](docs/packages.md)，完整步驟請見
-[docs/build-guide.md](docs/build-guide.md)，設計決策請見
-[docs/architecture.md](docs/architecture.md)。文件語言政策與索引請見
-[docs/README.md](docs/README.md)。
+`make all` 會依序執行完整流程。
+
+延伸閱讀：[docs/artifacts.zh-TW.md](docs/artifacts.zh-TW.md)（已提交的二進位檔）、
+[docs/x86_64-efi.zh-TW.md](docs/x86_64-efi.zh-TW.md)（開機路徑）、
+[docs/packages.zh-TW.md](docs/packages.zh-TW.md)（套件分類與安裝器規則）、
+[docs/build-guide.zh-TW.md](docs/build-guide.zh-TW.md)（建置 walkthrough）、
+[docs/architecture.zh-TW.md](docs/architecture.zh-TW.md)（設計決策）、
+[docs/README.zh-TW.md](docs/README.zh-TW.md)（雙語文件索引）。
 
 ## 授權
 
-建置腳本與設定檔依照 [LICENSE](LICENSE) 中的條款發布。各上游元件
-（核心、工具鏈、使用者空間）保留各自的授權。
+建置腳本與設定依 [LICENSE](LICENSE) 條款釋出。個別上游元件（kernel、工具鏈、
+userland）各自維持其授權。

@@ -62,6 +62,7 @@ create them; do not edit those generated files directly.
 | --------------------------------- | --------------------------------------------- | --------------------------------------------------------- |
 | Project overview                  | [README.md](../README.md)                     | [README.zh-TW.md](../README.zh-TW.md)                     |
 | Architecture                      | [architecture.md](architecture.md)            | [architecture.zh-TW.md](architecture.zh-TW.md)            |
+| Committed build artifacts         | [artifacts.md](artifacts.md)                  | [artifacts.zh-TW.md](artifacts.zh-TW.md)                  |
 | Build guide                       | [build-guide.md](build-guide.md)              | [build-guide.zh-TW.md](build-guide.zh-TW.md)              |
 | Packages and installation classes | [packages.md](packages.md)                    | [packages.zh-TW.md](packages.zh-TW.md)                    |
 | Windows-compatible command line | [windows-compat.md](windows-compat.md) | [windows-compat.zh-TW.md](windows-compat.zh-TW.md) |

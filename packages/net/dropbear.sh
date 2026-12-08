@@ -25,11 +25,14 @@ rm -rf "$build_dir"
 mkdir -p "$build_dir"
 tar -xf "$tarball" -C "$build_dir" --strip-components=1
 
-log "Building dropbear $version for $TARGET_TRIPLE"
+toolchain="$ROOT/bootstrap/toolchain/musl/bin/musl-gcc"
+[[ -x "$toolchain" ]] || die "musl toolchain missing: $toolchain (run 'make bootstrap' first)"
+log "Building dropbear $version for $TARGET_ARCH (static, musl)"
 cd "$build_dir"
-./configure --prefix=/usr --disable-zlib --enable-static \
-    CC="${CROSS_COMPILE:-${TARGET_TRIPLE}-}gcc"
-make -j"${JOBS:-1}"
+./configure --prefix=/usr --disable-zlib --enable-static --disable-lastlog \
+    --disable-utmp --disable-utmpx --disable-wtmp --disable-wtmpx \
+    CC="$toolchain"
+make -j"${JOBS:-$(nproc)}" PROGRAMS="dropbear dbclient dropbearkey dropbearconvert scp"
 mkdir -p "$dest"
 make DESTDIR="$dest" install
 

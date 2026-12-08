@@ -1,0 +1,5 @@
+Aether Linux 0.1.0-dev (x86_64 UEFI)
+
+  aether-release   show release identity
+  aether-pkg       list installed packages
+  aether-hwinfo    hardware report (install aether-diag from the DVD)

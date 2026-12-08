@@ -63,6 +63,7 @@
 | --- | --- | --- |
 | 專案總覽 | [README.md](../README.md) | [README.zh-TW.md](../README.zh-TW.md) |
 | 架構 | [architecture.md](architecture.md) | [architecture.zh-TW.md](architecture.zh-TW.md) |
+| 已提交的建置產出 | [artifacts.md](artifacts.md) | [artifacts.zh-TW.md](artifacts.zh-TW.md) |
 | 建置指南 | [build-guide.md](build-guide.md) | [build-guide.zh-TW.md](build-guide.zh-TW.md) |
 | 套件與安裝類型 | [packages.md](packages.md) | [packages.zh-TW.md](packages.zh-TW.md) |
 | Windows 相容命令列 | [windows-compat.md](windows-compat.md) | [windows-compat.zh-TW.md](windows-compat.zh-TW.md) |

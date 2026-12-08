@@ -108,32 +108,42 @@ error: 'busybox' is a persistent package and cannot be removed by the installer.
 這就是強制執行的位置：宣告類型的清單與安裝程式讀取的是同一份，
 因此鎖定狀態不會與映像檔內容產生偏差。
 
-## 安裝媒體套件目錄
+## 已交付的套件目錄
 
-安裝 DVD 除了精簡的作業系統套件之外，還附帶一份選用軟體目錄。目錄中的
-每個套件都是 `included`：只存在於 DVD 套件池，不會預先安裝到作業系統
-映像檔，而是透過救援選單選項 **9** 依需求安裝。
+`config/packages.conf` 只列出在本目錄樹中真的能建置的套件。每一筆都必須
+產出真實壓縮檔，否則 `make packages` 會失敗，因此目錄內容不可能與 DVD
+實際內容脫節。
 
-| 群組 | 套件 | 類型 |
-| --- | --- | --- |
-| KDE 桌面 | `kde-frameworks`、`kde-plasma`、`kde-gear`、`sddm` | `included` |
-| PKI | `aether-pki`（OpenSSL、GnuTLS、p11-kit） | `included` |
-| 智慧卡 | `aether-smartcard`（pcsc-lite、CCID、OpenSC） | `included` |
-| Secure Boot | `aether-secureboot`（sbsigntool、efitools、mokutil） | `included` |
-| 端點／MDM | `aether-mdm`（osquery、Fleet `fleetd`） | `included` |
-| Windows 相容命令列 | `aether-wintools`（`win` 前端） | `included` |
+| 套件 | 版本 | 類型 | 壓縮檔 |
+| --- | --- | --- | --- |
+| `musl` | 1.2.4 | `persistent` | 1.1 MiB — 執行期、靜態 libc、標頭 |
+| `busybox` | 1.36.1 | `persistent` | 1.3 MiB — 400 個 applet，靜態 |
+| `dropbear` | 2024.86 | `provisioned` | 597 KiB — SSH 伺服器、客戶端、金鑰工具 |
+| `aether-utils` | 0.1.0 | `provisioned` | 640 B — `aether-release`、`aether-pkg` |
+| `aether-diag` | 0.1.0 | `included` | 571 B — `aether-hwinfo` |
+| `aether-wintools` | 0.1.0 | `included` | 4.7 KiB — `win` 命令對照 |
 
-掛載已安裝的作業系統後，即可安裝：
+套件池合計 3.0 MiB，連同 `manifest.txt` 一併提交於
+`artifacts/packages/x86_64/`。
+
+掛載已安裝的作業系統後，即可安裝 `included` 套件：
 
 ```sh
-installer.sh install kde-plasma
-installer.sh install aether-secureboot
+installer.sh install aether-wintools
+installer.sh install aether-diag
 ```
 
-KDE 與各安全工具組都是大型原始碼建置。配方預期建置環境中要有 Qt 6、
-C/C++ 工具鏈、`meson`／`ninja`、`gnu-efi`（efitools 需要）與 Go
-（`fleetd` 需要）。版本鎖定在 `config/packages.conf`，更新時請一併調整
-配方中的元件清單。`aether-wintools` 提供的命令對照表請見
+## Roadmap：桌面與安全工具組
+
+`packages/desktop/` 與 `packages/security/` 收有 KDE Plasma、SDDM，以及
+PKI／智慧卡／Secure Boot／MDM 工具組的配方。它們**不在**
+`config/packages.conf` 中，因為目前還無法端到端建置：需要建置環境具備
+Qt 6、C++ 工具鏈、`meson`／`ninja`、`gnu-efi` 與 Go，而目前的 musl
+bootstrap 並未提供。
+
+本文件先前的修訂版把它們列為已交付，那是錯的：目錄宣稱了 DVD 實際上
+不存在的套件。等配方能產出真實壓縮檔、且 `make packages` 能通過，套件才會
+回到 `config/packages.conf`。`aether-wintools` 提供的命令對照表請見
 [windows-compat.zh-TW.md](windows-compat.zh-TW.md)。
 
 ## 使用的 BusyBox applet

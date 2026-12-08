@@ -8,15 +8,17 @@ SCRIPTS := $(ROOT)/scripts
 
 CONFIG ?= $(ROOT)/config/build.conf
 
-.PHONY: help config bootstrap kernel rootfs packages image clean test image-x86_64-efi test-x86_64-efi
+.PHONY: help config bootstrap kernel rootfs packages image dvd publish clean test image-x86_64-efi test-x86_64-efi all
 
 help:
 	@echo "Aether Linux build targets:"
-	@echo "  make bootstrap   Build the host toolchain / cross compiler"
-	@echo "  make kernel      Build the Linux kernel using config/kernel/aether_defconfig"
+	@echo "  make bootstrap   Build the musl toolchain (compiler, libc headers, UAPI)"
+	@echo "  make kernel      Build Linux $(KERNEL_VERSION) from config/kernel/*.fragment"
 	@echo "  make rootfs      Build the base root filesystem into rootfs/"
 	@echo "  make packages    Build package archives and install provisioned/persistent ones"
 	@echo "  make image       Assemble the final bootable image into output/"
+	@echo "  make dvd         Assemble the UEFI installation DVD (ISO) into output/"
+	@echo "  make publish     Copy build outputs into artifacts/ (committed to Git)"
 	@echo "  make test        Run the test suite against the built image"
 	@echo "  make image-x86_64-efi   Build a GPT/UEFI disk image (x86_64)"
 	@echo "  make test-x86_64-efi    Boot that image under QEMU + OVMF"
@@ -40,6 +42,15 @@ packages:
 
 image: kernel rootfs packages
 	$(SCRIPTS)/build.sh image
+
+dvd: kernel rootfs packages
+	$(SCRIPTS)/build.sh dvd
+
+publish:
+	$(SCRIPTS)/build.sh publish
+
+# Full pipeline: toolchain -> userland -> packages -> kernel -> media -> artifacts
+all: bootstrap rootfs packages kernel image dvd publish
 
 test:
 	$(SCRIPTS)/build.sh test

@@ -1,0 +1,9 @@
+kernel_version=7.3.8
+kernel_release=7.3.8-aether
+arch=x86_64
+tarball_sha256=92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
+compiler=gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+built=2026-12-08T05:01:35Z
+bzImage_bytes=10068992
+modules_bytes=1269354
+module_count=32

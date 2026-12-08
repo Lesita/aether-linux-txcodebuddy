@@ -13,23 +13,23 @@ stage="${1:-help}"
 
 case "$stage" in
     help)
-        echo "Usage: $0 <bootstrap|kernel|rootfs|packages|image|test|clean>"
+        echo "Usage: $0 <bootstrap|kernel|rootfs|packages|image|dvd|publish|test|clean>"
         echo "x86_64 targets use config/arch/x86_64-efi.conf for image and test."
         ;;
     bootstrap)
         load_config; ensure_dirs
-        log "Bootstrapping toolchain for ${TARGET_ARCH}"
-        not_implemented "bootstrap"
+        log "Bootstrapping musl toolchain for ${TARGET_ARCH}"
+        exec "$ROOT/scripts/stages/bootstrap.sh"
         ;;
     kernel)
         load_config; ensure_dirs
         log "Building Linux ${KERNEL_VERSION}"
-        not_implemented "kernel"
+        exec "$ROOT/scripts/stages/kernel.sh"
         ;;
     rootfs)
         load_config; ensure_dirs
         log "Building base root filesystem"
-        not_implemented "rootfs"
+        exec "$ROOT/scripts/stages/rootfs.sh"
         ;;
     packages)
         load_config; ensure_dirs
@@ -42,8 +42,14 @@ case "$stage" in
             log "Dispatching to x86_64 UEFI image assembler"
             exec "$ROOT/scripts/arch/x86_64-efi/make-image.sh"
         fi
-        log "Assembling ${IMAGE_NAME}"
-        not_implemented "image"
+        die "No image implementation for TARGET_ARCH=${TARGET_ARCH}"
+    dvd)
+        load_config; ensure_dirs
+        exec "$ROOT/scripts/arch/x86_64-efi/make-iso.sh"
+        ;;
+    publish)
+        load_config
+        exec "$ROOT/scripts/publish-artifacts.sh"
         ;;
     test)
         load_config

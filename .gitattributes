@@ -1,0 +1,7 @@
+# Committed distribution artifacts are binary; never diff or merge them as text.
+artifacts/** -diff -merge -text
+
+# ...except the generated text files, which are worth reviewing as text.
+artifacts/**/*.md diff text merge
+artifacts/**/*.txt diff text merge
+artifacts/SHA256SUMS diff text merge

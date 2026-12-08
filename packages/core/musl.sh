@@ -26,10 +26,17 @@ rm -rf "$build_dir"
 mkdir -p "$build_dir"
 tar -xf "$tarball" -C "$build_dir" --strip-components=1
 
-log "Building musl $version for $TARGET_TRIPLE"
+# Build with the host compiler: the package ships the musl runtime and
+# headers for $TARGET_ARCH, which is the host architecture during a native
+# build. A cross build would set CC to ${TARGET_TRIPLE}-gcc here instead.
+log "Building musl $version for $TARGET_ARCH"
 cd "$build_dir"
-./configure --prefix=/usr --target="$TARGET_TRIPLE"
-make -j"${JOBS:-1}"
+./configure --prefix=/usr --disable-werror
+make -j"${JOBS:-$(nproc)}"
 make DESTDIR="$dest" install
+
+# The musl-gcc wrapper is a build tool, not part of the shipped runtime.
+rm -f "$dest/usr/bin/musl-gcc"
+rmdir "$dest/usr/bin" 2>/dev/null || true
 
 log "musl installed into $dest"
