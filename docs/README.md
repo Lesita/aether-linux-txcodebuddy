@@ -73,6 +73,7 @@ create them; do not edit those generated files directly.
 | GRUB configuration                | [boot/grub/README.md](../boot/grub/README.md) | [boot/grub/README.zh-TW.md](../boot/grub/README.zh-TW.md) |
 | Bootstrap                         | [bootstrap/README.md](../bootstrap/README.md) | [bootstrap/README.zh-TW.md](../bootstrap/README.zh-TW.md) |
 | Kernel                            | [kernel/README.md](../kernel/README.md)       | [kernel/README.zh-TW.md](../kernel/README.zh-TW.md)       |
+| Vendored sources                  | [sources/README.md](../sources/README.md)     | [sources/README.zh-TW.md](../sources/README.zh-TW.md)     |
 | Packages directory                | [packages/README.md](../packages/README.md)   | [packages/README.zh-TW.md](../packages/README.zh-TW.md)   |
 | Root filesystem                   | [rootfs/README.md](../rootfs/README.md)       | [rootfs/README.zh-TW.md](../rootfs/README.zh-TW.md)       |
 | Build scripts                     | [scripts/README.md](../scripts/README.md)     | [scripts/README.zh-TW.md](../scripts/README.zh-TW.md)     |

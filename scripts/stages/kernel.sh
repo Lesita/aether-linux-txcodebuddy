@@ -24,7 +24,7 @@ version="${KERNEL_VERSION:?KERNEL_VERSION not set}"
 base_url="${KERNEL_URL:-https://cdn.kernel.org/pub/linux/kernel/v${version%%.*}.x}"
 jobs="${JOBS:-$(nproc)}"
 
-tarball="$ROOT/sources/linux-${version}.tar.xz"
+tarball="$(source_tarball "linux-${version}.tar.xz")"
 src="$ROOT/sources/linux-${version}"
 out="$ROOT/$OUTPUT_DIR/$arch"
 fragment="$ROOT/config/kernel/x86_64_efi_defconfig"
@@ -32,28 +32,14 @@ lean="$ROOT/config/kernel/x86_64_efi_lean.fragment"
 
 mkdir -p "$ROOT/sources" "$out"
 
-if [[ ! -f "$tarball" ]]; then
-    log "Downloading Linux $version from $base_url"
-    curl -fsSL --retry 3 -o "$tarball" "$base_url/linux-${version}.tar.xz" ||
-        die "Download failed: $base_url/linux-${version}.tar.xz"
-    curl -fsSL --retry 3 -o "$ROOT/sources/sha256sums.asc" "$base_url/sha256sums.asc" ||
-        warn "Could not fetch upstream checksum list"
-fi
-
-# Verify against the checksum list published by kernel.org.
-sums="$ROOT/sources/sha256sums.asc"
+verify_vendored "$tarball"
+# Cross-check the vendored digest against the list kernel.org published.
+sums="$ROOT/sources/upstream/sha256sums.asc"
 if [[ -f "$sums" ]]; then
-    expected="$(awk -v f="linux-${version}.tar.xz" '$2 == f {print $1}' "$sums")"
-    actual="$(sha256sum "$tarball" | awk '{print $1}')"
-    if [[ -n "$expected" ]]; then
-        [[ "$expected" == "$actual" ]] ||
-            die "Checksum mismatch for linux-${version}.tar.xz (expected $expected, got $actual)"
-        log "Checksum verified: ${actual:0:16}..."
-    else
-        warn "linux-${version}.tar.xz not listed in upstream checksum file"
-    fi
-else
-    warn "No upstream checksum file available; recording local digest only"
+    upstream="$(awk -v f="linux-${version}.tar.xz" '$2 == f {print $1}' "$sums")"
+    [[ "$upstream" == "$(sha256sum "$tarball" | awk '{print $1}')" ]] ||
+        die "linux-${version}.tar.xz does not match kernel.org's published digest"
+    log "Matches kernel.org sha256sums.asc"
 fi
 
 if [[ ! -d "$src" ]]; then

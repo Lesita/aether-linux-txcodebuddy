@@ -81,7 +81,10 @@ build_one() {
     [[ -n "$(find "$stage" -mindepth 1 -print -quit 2>/dev/null)" ]] ||
         die "Recipe for $name produced an empty package"
 
-    tar -czf "$archive" -C "$stage" .
+    # Deterministic archive: sorted members, fixed mtime/owner, no gzip timestamp.
+    tar --sort=name --mtime="@${SOURCE_DATE_EPOCH:-1700000000}" \
+        --owner=0 --group=0 --numeric-owner -C "$stage" -cf - . |
+        gzip -n -9 > "$archive"
     log "Archived $name-$version ($type)"
 }
 

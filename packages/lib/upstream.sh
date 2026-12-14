@@ -20,18 +20,16 @@ archive_suffix() {
     esac
 }
 
-# Download and extract one component. Sets SRC_DIR to the extracted tree.
+# Extract one vendored component. Sets SRC_DIR to the extracted tree.
+# Nothing is downloaded: the tarball must already be committed in
+# sources/upstream/ and listed in sources/SHA256SUMS.
 # Usage: fetch_tarball URL NAME VERSION
 fetch_tarball() {
     local url="$1" name="$2" ver="$3"
     local suffix archive
     suffix="$(archive_suffix "$url")"
-    archive="$ROOT/bootstrap/downloads/${name}-${ver}${suffix}"
-    mkdir -p "$(dirname "$archive")"
-    if [[ ! -f "$archive" ]]; then
-        log "Downloading $name $ver"
-        wget -q -O "$archive" "$url"
-    fi
+    archive="$(source_tarball "${name}-${ver}${suffix}")"
+    verify_vendored "$archive"
     SRC_DIR="$ROOT/bootstrap/build/${name}-${ver}-src"
     rm -rf "$SRC_DIR"
     mkdir -p "$SRC_DIR"

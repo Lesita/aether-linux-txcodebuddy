@@ -58,6 +58,35 @@ a different `gcc` is expected, while a digest change with the same compiler is
 not. BusyBox, musl and the package archives are deterministic for a given
 toolchain.
 
+## Provenance
+
+Every committed binary traces back to a tarball in `sources/upstream/`, and the
+build never downloads:
+
+| Artifact | Built from |
+| --- | --- |
+| `bzImage`, modules | `linux-7.3.8.tar.xz` + `config/kernel/*` |
+| `busybox-*-static` | `busybox-1.36.1.tar.bz2` + `musl-1.2.4.tar.gz` |
+| `dropbear-*-static` | `dropbear-2024.86.tar.bz2` + musl |
+| `recovery.cpio.gz` | BusyBox + `recovery/*` scripts in this tree |
+| package archives | the same sources, staged per recipe |
+| `BOOTX64.EFI` (inside the media) | `grub-2.12.tar.xz`, built by `make grub` |
+
+`make sources` re-verifies the digests. No binary from the build host's
+distribution is copied into the image.
+
+## Reproducibility
+
+With the pinned `SOURCE_DATE_EPOCH` in `config/build.conf`:
+
+- BusyBox binaries are bit-identical across clean builds (verified by deleting
+  the build tree and rebuilding twice).
+- Package archives are bit-identical across clean builds (deterministic `tar`
+  with sorted members, fixed mtime and owner, `gzip -n`).
+- The recovery initramfs is bit-identical (`cpio --reproducible`, `gzip -n`).
+- The kernel is *not* bit-reproducible across compiler versions; the digest
+  tracks the compiler recorded in `kernel-build.txt`.
+
 ## Booting what is committed
 
 The committed kernel and initramfs are directly bootable without building

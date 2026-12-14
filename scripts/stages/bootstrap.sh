@@ -17,8 +17,7 @@ load_config
 ensure_dirs
 
 version="${MUSL_VERSION:?MUSL_VERSION not set}"
-url="${MUSL_URL:-https://musl.libc.org/releases/musl-${version}.tar.gz}"
-tarball="$ROOT/bootstrap/downloads/musl-${version}.tar.gz"
+tarball="$(source_tarball "musl-${version}.tar.gz")"
 src="$ROOT/bootstrap/build/musl-${version}-src"
 prefix="$ROOT/bootstrap/toolchain/musl"
 stamp="$prefix/.aether-toolchain"
@@ -29,15 +28,10 @@ if [[ -x "$prefix/bin/musl-gcc" && -f "$prefix/include/linux/capability.h" && -f
     exit 0
 fi
 
-mkdir -p "$(dirname "$tarball")" "$ROOT/bootstrap/build"
-if [[ ! -f "$tarball" ]]; then
-    log "Downloading musl $version"
-    curl -fsSL --retry 3 -o "$tarball" "$url" || die "Download failed: $url"
-fi
+mkdir -p "$ROOT/bootstrap/build"
 
 log "Verifying musl $version tarball"
-printf '%s  %s\n' "$(sha256sum "$tarball" | awk '{print $1}')" "${tarball##*/}" \
-    > "$ROOT/bootstrap/downloads/musl-${version}.tar.gz.sha256"
+verify_vendored "$tarball"
 
 rm -rf "$src" "$prefix"
 mkdir -p "$src" "$prefix"
@@ -59,11 +53,9 @@ log "Configuring musl $version (prefix=$prefix)"
 # include directory for musl-gcc to find them.
 kver="${KERNEL_VERSION:?KERNEL_VERSION not set}"
 ksrc="$ROOT/sources/linux-${kver}"
-ktar="$ROOT/sources/linux-${kver}.tar.xz"
+ktar="$(source_tarball "linux-${kver}.tar.xz")"
 if [[ ! -d "$ksrc" ]]; then
-    [[ -f "$ktar" ]] || curl -fsSL --retry 3 -o "$ktar" \
-        "https://cdn.kernel.org/pub/linux/kernel/v${kver%%.*}.x/linux-${kver}.tar.xz" ||
-        die "Cannot fetch kernel headers source for $kver"
+    verify_vendored "$ktar"
     tar -xJf "$ktar" -C "$ROOT/sources"
 fi
 

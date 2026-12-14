@@ -43,13 +43,32 @@ musl             1.2.4      persistent
 | musl libc | 1.2.4 | 作為系統工具鏈與執行期函式庫建置 |
 | BusyBox userland | 1.36.1 | 靜態連結、400 個 applet、無動態相依 |
 | Dropbear SSH | 2024.86 | 靜態連結，已 provision 進映像 |
+| GRUB | 2.12 | 由內附原始碼建置；ESP 與 DVD 的 EFI 應用程式 |
 | 救援主控台 | — | 由 initramfs 開機，9 項管理選單 |
 | 套件池 | 6 個套件 | 真實 `.tar.gz` 壓縮檔 + manifest + 校驗和 |
 | 磁碟映像 | 512 MiB | GPT、ESP（FAT32）+ ext4 根分割區，可開機到登入提示 |
 | 安裝 DVD | 23 MiB | UEFI El Torito ISO，開機進入救援主控台 |
 
-bootstrap 工具鏈、kernel、rootfs 與媒體組裝階段皆已實作；桌面與安全工具組仍屬
-roadmap（見 [docs/packages.zh-TW.md](docs/packages.zh-TW.md)）。
+bootstrap 工具鏈、開機載入器、kernel、rootfs 與媒體組裝階段皆已實作；桌面與
+安全工具組仍屬 roadmap（見 [docs/packages.zh-TW.md](docs/packages.zh-TW.md)）。
+
+## 原始碼優先
+
+建置所編譯的每個 tarball 都提交在 `sources/upstream/`，並以 SHA-256 鎖定於
+`sources/SHA256SUMS`；建置腳本不含任何下載程式碼，原始碼遺失或被修改即失敗。
+`make sources` 會驗證整棵原始碼樹。
+
+| 原始碼 | 大小 | 產出 |
+| --- | --- | --- |
+| `linux-7.3.8.tar.xz` | 155 MiB（Git LFS） | kernel、模組、UAPI 標頭 |
+| `musl-1.2.4.tar.gz` | 1.1 MiB | libc 與工具鏈 |
+| `busybox-1.36.1.tar.bz2` | 2.4 MiB | userland |
+| `dropbear-2024.86.tar.bz2` | 2.1 MiB | SSH |
+| `grub-2.12.tar.xz` | 6.1 MiB | 開機載入器 |
+
+映像中沒有任何一個二進位檔來自建置宿主機的發行版：開機載入器、kernel、libc
+與所有 userspace 二進位檔都由上述 tarball 編譯而來。詳見
+[sources/README.zh-TW.md](sources/README.zh-TW.md)。
 
 ## 已交付的產出物
 
@@ -72,6 +91,7 @@ roadmap（見 [docs/packages.zh-TW.md](docs/packages.zh-TW.md)）。
 | 路徑 | 用途 |
 | --- | --- |
 | `artifacts/` | **已提交的建置產出**：kernel、userland、initramfs、套件池。 |
+| `sources/` | **內附上游原始碼**（kernel、musl、BusyBox、Dropbear、GRUB）+ `SHA256SUMS`。 |
 | `bootstrap/` | musl 工具鏈建置、上游 tarball 下載、建置目錄。 |
 | `kernel/` | kernel 原始碼說明、patch 與版本鎖定。 |
 | `packages/` | 套件配方、套件清單與執行期安裝器。 |
@@ -89,7 +109,9 @@ roadmap（見 [docs/packages.zh-TW.md](docs/packages.zh-TW.md)）。
 
 ```sh
 cp config/build.conf.example config/build.conf
+make sources       # 依 SHA256SUMS 驗證內附原始碼
 make bootstrap     # musl 工具鏈 + Linux UAPI 標頭
+make grub          # GRUB 2.12 -> ESP 與 DVD 的 EFI 開機載入器
 make rootfs        # 靜態 BusyBox userland 安裝進 rootfs/
 make packages      # 產生真實套件壓縮檔；安裝 provisioned/persistent
 make kernel        # Linux 7.3.8 -> output/x86_64/bzImage
@@ -99,7 +121,7 @@ make publish       # 將產出複製到 artifacts/
 make test-x86_64-efi   # 以 QEMU + OVMF 開機，期待出現登入提示
 ```
 
-`make all` 會依序執行完整流程。
+`make all` 會依序執行完整流程，原始碼優先。
 
 延伸閱讀：[docs/artifacts.zh-TW.md](docs/artifacts.zh-TW.md)（已提交的二進位檔）、
 [docs/x86_64-efi.zh-TW.md](docs/x86_64-efi.zh-TW.md)（開機路徑）、

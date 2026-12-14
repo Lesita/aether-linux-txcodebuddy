@@ -74,6 +74,7 @@
 | GRUB 設定 | [boot/grub/README.md](../boot/grub/README.md) | [boot/grub/README.zh-TW.md](../boot/grub/README.zh-TW.md) |
 | Bootstrap | [bootstrap/README.md](../bootstrap/README.md) | [bootstrap/README.zh-TW.md](../bootstrap/README.zh-TW.md) |
 | 核心 | [kernel/README.md](../kernel/README.md) | [kernel/README.zh-TW.md](../kernel/README.zh-TW.md) |
+| 內附原始碼 | [sources/README.md](../sources/README.md) | [sources/README.zh-TW.md](../sources/README.zh-TW.md) |
 | 套件目錄 | [packages/README.md](../packages/README.md) | [packages/README.zh-TW.md](../packages/README.zh-TW.md) |
 | 根檔案系統 | [rootfs/README.md](../rootfs/README.md) | [rootfs/README.zh-TW.md](../rootfs/README.zh-TW.md) |
 | 建置腳本 | [scripts/README.md](../scripts/README.md) | [scripts/README.zh-TW.md](../scripts/README.zh-TW.md) |

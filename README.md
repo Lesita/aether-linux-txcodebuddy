@@ -43,14 +43,33 @@ What is real today:
 | musl libc | 1.2.4 | Built as the system toolchain and runtime |
 | BusyBox userland | 1.36.1 | Static, 400 applets, no dynamic dependencies |
 | Dropbear SSH | 2024.86 | Static, provisioned into the image |
+| GRUB | 2.12 | Built from vendored source; EFI application for ESP and DVD |
 | Recovery console | — | Boots from initramfs; 9-item management menu |
 | Package pool | 6 packages | Real `.tar.gz` archives + manifest + checksums |
 | Disk image | 512 MiB | GPT, ESP (FAT32) + ext4 root, boots to a login prompt |
 | Installation DVD | 23 MiB | UEFI El Torito ISO, boots into the recovery console |
 
-The bootstrap toolchain, kernel, rootfs and media stages are implemented; the
-desktop and security toolkits are still roadmap work (see
+The bootstrap toolchain, bootloader, kernel, rootfs and media stages are
+implemented; the desktop and security toolkits are still roadmap work (see
 [docs/packages.md](docs/packages.md)).
+
+## Sources first
+
+Every tarball the build compiles is committed in `sources/upstream/` and pinned
+by SHA-256 in `sources/SHA256SUMS`; the build scripts contain no download code
+and fail if a source is missing or modified. `make sources` verifies the tree.
+
+| Source | Size | Produces |
+| --- | --- | --- |
+| `linux-7.3.8.tar.xz` | 155 MiB (Git LFS) | kernel, modules, UAPI headers |
+| `musl-1.2.4.tar.gz` | 1.1 MiB | libc and toolchain |
+| `busybox-1.36.1.tar.bz2` | 2.4 MiB | the userland |
+| `dropbear-2024.86.tar.bz2` | 2.1 MiB | SSH |
+| `grub-2.12.tar.xz` | 6.1 MiB | the bootloader |
+
+Nothing in the image is a binary from the build host's distribution: the
+bootloader, kernel, libc and every userspace binary are compiled from these
+tarballs. See [sources/README.md](sources/README.md).
 
 ## Shipped artifacts
 
@@ -74,6 +93,7 @@ history. See [docs/artifacts.md](docs/artifacts.md).
 | Path | Purpose |
 | --- | --- |
 | `artifacts/` | **Committed build outputs**: kernel, userland, initramfs, package pool. |
+| `sources/` | **Vendored upstream sources** (kernel, musl, BusyBox, Dropbear, GRUB) + `SHA256SUMS`. |
 | `bootstrap/` | musl toolchain build, downloaded upstream tarballs, build trees. |
 | `kernel/` | Kernel source notes, patches, and the version pin. |
 | `packages/` | Package recipes, the package list and the runtime installer. |
@@ -91,7 +111,9 @@ history. See [docs/artifacts.md](docs/artifacts.md).
 
 ```sh
 cp config/build.conf.example config/build.conf
+make sources       # verify the vendored sources against SHA256SUMS
 make bootstrap     # musl toolchain + Linux UAPI headers
+make grub          # GRUB 2.12 -> EFI bootloader for ESP and DVD
 make rootfs        # static BusyBox userland into rootfs/
 make packages      # real package archives; installs provisioned/persistent
 make kernel        # Linux 7.3.8 -> output/x86_64/bzImage
@@ -101,7 +123,7 @@ make publish       # copy outputs into artifacts/
 make test-x86_64-efi   # boot the image under QEMU + OVMF, expect a login prompt
 ```
 
-`make all` runs the whole pipeline in order.
+`make all` runs the whole pipeline in order, sources first.
 
 See [docs/artifacts.md](docs/artifacts.md) for the committed binaries,
 [docs/x86_64-efi.md](docs/x86_64-efi.md) for the boot path,

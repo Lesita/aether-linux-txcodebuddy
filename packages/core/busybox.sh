@@ -9,17 +9,13 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib" && pwd)/common.s
 load_config
 
 version="${BUSYBOX_VERSION:-1.36.1}"
-url="${PACKAGE_URL:-${BUSYBOX_URL:-https://busybox.net/downloads/busybox-${version}.tar.bz2}}"
-tarball="$ROOT/bootstrap/downloads/busybox-${version}.tar.bz2"
+tarball="$(source_tarball "busybox-${version}.tar.bz2")"
 build_dir="$ROOT/bootstrap/build/busybox-${version}-src"
 # DESTDIR is set by scripts/packages.sh when producing a package archive.
 dest="${DESTDIR:-$ROOT/rootfs}"
 
-mkdir -p "$(dirname "$tarball")" "$ROOT/bootstrap/build"
-if [[ ! -f "$tarball" ]]; then
-    log "Downloading busybox $version"
-    wget -q -O "$tarball" "$url"
-fi
+mkdir -p "$ROOT/bootstrap/build"
+verify_vendored "$tarball"
 
 rm -rf "$build_dir"
 mkdir -p "$build_dir"

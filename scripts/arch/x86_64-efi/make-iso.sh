@@ -22,9 +22,13 @@ load_config
 # shellcheck source=../../../config/arch/x86_64-efi.conf
 source "$ROOT/config/arch/x86_64-efi.conf"
 
-for tool in xorriso mkfs.vfat mcopy grub-mkimage; do
+for tool in xorriso mkfs.vfat mcopy; do
     command -v "$tool" >/dev/null 2>&1 || die "Required tool not found: $tool"
 done
+
+# The bootloader comes from sources/upstream/grub-*.tar.xz via `make grub`.
+grub_mkimage="${GRUB_MKIMAGE:-$ROOT/bootstrap/toolchain/grub/bin/grub-mkimage}"
+[[ -x "$grub_mkimage" ]] || die "grub-mkimage not built: $grub_mkimage (run 'make grub')"
 
 kernel_image="$ROOT/${KERNEL_IMAGE}"
 [[ -f "$kernel_image" ]] || die "Kernel image not found: $kernel_image (run 'make kernel' first)"
@@ -54,7 +58,7 @@ cp "$ROOT/$OUTPUT_DIR/recovery.cpio.gz" "$iso_root/$RECOVERY_INITRAMFS"
 
 # GRUB EFI application with the embedded search/configfile stub.
 read -r -a grub_modules <<< "$GRUB_MODULES"
-grub-mkimage --format x86_64-efi --output "$iso_root/$BOOTX64_PATH" \
+"$grub_mkimage" --format x86_64-efi --output "$iso_root/$BOOTX64_PATH" \
     --prefix "$GRUB_PREFIX" --config "$ROOT/boot/grub/embed.cfg" "${grub_modules[@]}"
 
 # El Torito needs a FAT image for the EFI boot entry.

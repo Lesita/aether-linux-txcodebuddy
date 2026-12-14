@@ -25,9 +25,13 @@ need() {
     command -v "$1" >/dev/null 2>&1 || die "Required tool not found: $1"
 }
 
-for tool in sgdisk mkfs.vfat mcopy grub-mkimage mke2fs truncate dd awk; do
+for tool in sgdisk mkfs.vfat mcopy mke2fs truncate dd awk; do
     need "$tool"
 done
+
+# The bootloader comes from sources/upstream/grub-*.tar.xz via `make grub`.
+grub_mkimage="${GRUB_MKIMAGE:-$ROOT/bootstrap/toolchain/grub/bin/grub-mkimage}"
+[[ -x "$grub_mkimage" ]] || die "grub-mkimage not built: $grub_mkimage (run 'make grub')"
 
 kernel_image="$ROOT/${KERNEL_IMAGE}"
 if [[ ! -f "$kernel_image" ]]; then
@@ -58,7 +62,7 @@ log "Building package pool and installing OS packages"
 "$ROOT/scripts/packages.sh" stage "$esp_dir/$PACKAGE_DVD_PATH"
 
 read -r -a grub_modules <<< "$GRUB_MODULES"
-grub-mkimage \
+"$grub_mkimage" \
     --format x86_64-efi \
     --output "$esp_dir/$BOOTX64_PATH" \
     --prefix "$GRUB_PREFIX" \

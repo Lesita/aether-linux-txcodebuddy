@@ -63,7 +63,9 @@ chmod +x "$stage/recovery/"*
 log "Building recovery initramfs from $busybox_bin"
 (
     cd "$stage"
-    find . -print0 | sort -z | cpio --null -o -H newc --quiet
+    # --reproducible zeroes inode and mtime fields so the initramfs is
+    # identical for identical inputs.
+    find . -print0 | sort -z | cpio --null -o -H newc --reproducible --quiet
 ) | gzip -n -9 > "$output"
 
 log "Recovery initramfs ready: $output"

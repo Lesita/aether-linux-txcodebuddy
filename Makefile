@@ -8,11 +8,13 @@ SCRIPTS := $(ROOT)/scripts
 
 CONFIG ?= $(ROOT)/config/build.conf
 
-.PHONY: help config bootstrap kernel rootfs packages image dvd publish clean test image-x86_64-efi test-x86_64-efi all
+.PHONY: help config sources bootstrap grub kernel rootfs packages image dvd publish clean test image-x86_64-efi test-x86_64-efi all
 
 help:
 	@echo "Aether Linux build targets:"
+	@echo "  make sources     Verify the vendored sources against sources/SHA256SUMS"
 	@echo "  make bootstrap   Build the musl toolchain (compiler, libc headers, UAPI)"
+	@echo "  make grub        Build GRUB from source (bootloader for ESP and DVD)"
 	@echo "  make kernel      Build Linux $(KERNEL_VERSION) from config/kernel/*.fragment"
 	@echo "  make rootfs      Build the base root filesystem into rootfs/"
 	@echo "  make packages    Build package archives and install provisioned/persistent ones"
@@ -28,8 +30,14 @@ config:
 	@test -f $(CONFIG) || { echo "Missing $(CONFIG): copy config/build.conf.example first"; exit 1; }
 	@echo "Loaded configuration from $(CONFIG)"
 
+sources:
+	$(SCRIPTS)/build.sh sources
+
 bootstrap:
 	$(SCRIPTS)/build.sh bootstrap
+
+grub:
+	$(SCRIPTS)/build.sh grub
 
 kernel:
 	$(SCRIPTS)/build.sh kernel
@@ -40,23 +48,24 @@ rootfs:
 packages:
 	$(SCRIPTS)/build.sh packages
 
-image: kernel rootfs packages
+image: kernel rootfs packages grub
 	$(SCRIPTS)/build.sh image
 
-dvd: kernel rootfs packages
+dvd: kernel rootfs packages grub
 	$(SCRIPTS)/build.sh dvd
 
 publish:
 	$(SCRIPTS)/build.sh publish
 
-# Full pipeline: toolchain -> userland -> packages -> kernel -> media -> artifacts
-all: bootstrap rootfs packages kernel image dvd publish
+# Full pipeline, sources first: verify -> toolchain -> bootloader -> userland
+# -> packages -> kernel -> media -> artifacts
+all: sources bootstrap grub rootfs packages kernel image dvd publish
 
 test:
 	$(SCRIPTS)/build.sh test
 
 # Explicit x86_64 UEFI targets (also reachable via TARGET_ARCH=x86_64 make image/test)
-image-x86_64-efi: kernel rootfs packages
+image-x86_64-efi: kernel rootfs packages grub
 	$(SCRIPTS)/arch/x86_64-efi/make-image.sh
 
 test-x86_64-efi:

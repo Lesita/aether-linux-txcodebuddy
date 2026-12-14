@@ -16,8 +16,7 @@ load_config
 ensure_dirs
 
 version="${BUSYBOX_VERSION:?BUSYBOX_VERSION not set}"
-url="${BUSYBOX_URL:-https://busybox.net/downloads/busybox-${version}.tar.bz2}"
-tarball="$ROOT/bootstrap/downloads/busybox-${version}.tar.bz2"
+tarball="$(source_tarball "busybox-${version}.tar.bz2")"
 src="$ROOT/bootstrap/build/busybox-${version}-src"
 toolchain="$ROOT/bootstrap/toolchain/musl"
 cc="$toolchain/bin/musl-gcc"
@@ -25,10 +24,7 @@ rootfs="$ROOT/rootfs"
 
 [[ -x "$cc" ]] || die "musl toolchain missing: $cc (run 'make bootstrap' first)"
 
-if [[ ! -f "$tarball" ]]; then
-    log "Downloading BusyBox $version"
-    curl -fsSL --retry 3 -o "$tarball" "$url" || die "Download failed: $url"
-fi
+verify_vendored "$tarball"
 
 if [[ ! -d "$src" ]]; then
     mkdir -p "$src"
@@ -72,8 +68,11 @@ make -C "$src" -s CONFIG_PREFIX="$rootfs" install
 # musl runtime + development files: dynamic packages built later link against it.
 log "Installing musl $MUSL_VERSION runtime into $rootfs"
 mkdir -p "$rootfs/lib" "$rootfs/usr/lib" "$rootfs/usr/include"
-cp -f "$toolchain/lib/libc.so" "$rootfs/lib/ld-musl-x86_64.so.1"
-ln -sf /lib/ld-musl-x86_64.so.1 "$rootfs/lib/libc.so"
+# Same layout musl installs: libc.so is the dynamic linker itself, and
+# ld-musl-x86_64.so.1 is the name the ELF interpreter asks for.
+rm -f "$rootfs/lib/libc.so" "$rootfs/lib/ld-musl-x86_64.so.1"
+cp -f "$toolchain/lib/libc.so" "$rootfs/lib/libc.so"
+ln -sf libc.so "$rootfs/lib/ld-musl-x86_64.so.1"
 cp -f "$toolchain/lib/libc.a" "$rootfs/usr/lib/libc.a"
 rsync -a --delete "$toolchain/include/" "$rootfs/usr/include/"
 

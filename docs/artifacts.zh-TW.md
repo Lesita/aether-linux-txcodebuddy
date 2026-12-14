@@ -55,6 +55,31 @@ kernel 階段在不同編譯器版本之間並非位元級可重現：`kernel-bu
 編譯器，因此換了 `gcc` 而摘要改變屬預期，同一個 `gcc` 而摘要改變則否。BusyBox、
 musl 與套件壓縮檔在固定工具鏈下為確定性輸出。
 
+## 來源追溯
+
+每個已提交的二進位檔都可追溯至 `sources/upstream/` 中的 tarball，建置過程不下載：
+
+| 產出物 | 來源 |
+| --- | --- |
+| `bzImage`、模組 | `linux-7.3.8.tar.xz` + `config/kernel/*` |
+| `busybox-*-static` | `busybox-1.36.1.tar.bz2` + `musl-1.2.4.tar.gz` |
+| `dropbear-*-static` | `dropbear-2024.86.tar.bz2` + musl |
+| `recovery.cpio.gz` | BusyBox + 本樹的 `recovery/*` 腳本 |
+| 套件壓縮檔 | 相同原始碼，依配方分階段安裝 |
+| `BOOTX64.EFI`（媒體內） | `grub-2.12.tar.xz`，由 `make grub` 建置 |
+
+`make sources` 會重新驗證摘要。映像中不會複製任何來自建置宿主機發行版的二進位檔。
+
+## 可重現性
+
+搭配 `config/build.conf` 中鎖定的 `SOURCE_DATE_EPOCH`：
+
+- BusyBox 執行檔在乾淨建置間位元相同（刪除建置樹後重建兩次驗證）。
+- 套件壓縮檔在乾淨建置間位元相同（`tar` 成員排序、固定 mtime 與 owner、`gzip -n`）。
+- 救援 initramfs 位元相同（`cpio --reproducible`、`gzip -n`）。
+- kernel 在不同編譯器版本間**並非**位元可重現；摘要會隨
+  `kernel-build.txt` 記錄的編譯器而變。
+
 ## 直接開機已提交的內容
 
 已提交的 kernel 與 initramfs 無需任何建置即可開機：
