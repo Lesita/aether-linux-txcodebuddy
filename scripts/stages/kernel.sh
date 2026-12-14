@@ -68,6 +68,14 @@ make -C "$src" -s ARCH="$arch" syncconfig
 release="$(make -C "$src" -s ARCH="$arch" kernelrelease)"
 log "Kernel release: $release"
 
+# Reproducible build metadata: without these the image embeds the build host,
+# the current time and an incrementing build number, so two identical builds
+# produce different bzImages.
+export KBUILD_BUILD_USER="aether"
+export KBUILD_BUILD_HOST="build"
+export KBUILD_BUILD_VERSION="1"
+export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@${SOURCE_DATE_EPOCH:-1700000000}" '+%Y-%m-%d %H:%M:%S')"
+
 log "Compiling bzImage and modules (-j$jobs)"
 make -C "$src" -j"$jobs" ARCH="$arch" bzImage modules 2>&1 | tail -5
 

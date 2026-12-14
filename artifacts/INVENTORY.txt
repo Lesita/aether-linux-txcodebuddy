@@ -1,5 +1,5 @@
 Aether Linux 0.1.0-dev artifacts (x86_64)
-generated: 2026-12-14T11:24:40Z
+generated: 2026-12-14T11:46:55Z
 
 FILE                                                            BYTES
 initramfs/x86_64/recovery.cpio.gz                             1303107
@@ -7,7 +7,7 @@ kernel/7.3.8-aether/bzImage                                  10068992
 kernel/7.3.8-aether/config-7.3.8-aether                        124738
 kernel/7.3.8-aether/kernel-build.txt                              280
 kernel/7.3.8-aether/modules-7.3.8-aether.tar.zst              1269290
-kernel/7.3.8-aether/System.map.xz                              745552
+kernel/7.3.8-aether/System.map.xz                              746252
 packages/x86_64/manifest.txt                                      881
 packages/x86_64/pool/aether-diag-0.1.0.tar.gz                     546
 packages/x86_64/pool/aether-utils-0.1.0.tar.gz                    598

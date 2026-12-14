@@ -84,8 +84,16 @@ With the pinned `SOURCE_DATE_EPOCH` in `config/build.conf`:
 - Package archives are bit-identical across clean builds (deterministic `tar`
   with sorted members, fixed mtime and owner, `gzip -n`).
 - The recovery initramfs is bit-identical (`cpio --reproducible`, `gzip -n`).
-- The kernel is *not* bit-reproducible across compiler versions; the digest
-  tracks the compiler recorded in `kernel-build.txt`.
+- The kernel image is bit-identical for identical inputs and compiler:
+  `KBUILD_BUILD_USER`, `KBUILD_BUILD_HOST`, `KBUILD_BUILD_VERSION` and
+  `KBUILD_BUILD_TIMESTAMP` are pinned from `SOURCE_DATE_EPOCH`, which removes
+  the build host, build time and build counter from the image. A different
+  compiler version will still change the digest; `kernel-build.txt` records
+  which one produced the committed image.
+
+Verified by cloning the repository into an empty directory and running
+`make all`: every artifact except `bzImage` was byte-identical, and after the
+kernel metadata was pinned the image matched as well.
 
 ## Booting what is committed
 

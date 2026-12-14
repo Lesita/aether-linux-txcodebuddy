@@ -77,8 +77,13 @@ musl 與套件壓縮檔在固定工具鏈下為確定性輸出。
 - BusyBox 執行檔在乾淨建置間位元相同（刪除建置樹後重建兩次驗證）。
 - 套件壓縮檔在乾淨建置間位元相同（`tar` 成員排序、固定 mtime 與 owner、`gzip -n`）。
 - 救援 initramfs 位元相同（`cpio --reproducible`、`gzip -n`）。
-- kernel 在不同編譯器版本間**並非**位元可重現；摘要會隨
-  `kernel-build.txt` 記錄的編譯器而變。
+- kernel 映像在相同輸入與相同編譯器下位元相同：`KBUILD_BUILD_USER`、
+  `KBUILD_BUILD_HOST`、`KBUILD_BUILD_VERSION` 與 `KBUILD_BUILD_TIMESTAMP`
+  皆由 `SOURCE_DATE_EPOCH` 鎖定，使建置主機、建置時間與建置序號不再進入映像。
+  換用不同編譯器版本仍會改變摘要；`kernel-build.txt` 會記錄產生該映像的編譯器。
+
+驗證方式：把儲存庫 clone 到空目錄後執行 `make all`，除 `bzImage` 外每個產出物
+皆位元相同；鎖定 kernel 建置中繼資料後，映像亦相同。
 
 ## 直接開機已提交的內容
 
