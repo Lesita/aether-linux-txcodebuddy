@@ -15,6 +15,9 @@ config/build.conf
 # Extracted upstream trees and build scratch; vendored tarballs ARE tracked
 /sources/*
 !/sources/upstream/
+!/sources/SHA256SUMS
+!/sources/README.md
+!/sources/README.zh-TW.md
 /bootstrap/downloads/
 /bootstrap/build/
 
