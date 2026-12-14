@@ -62,6 +62,9 @@ fi
     --disable DEBUG_INFO_BTF
 make -C "$src" -s ARCH="$arch" olddefconfig
 
+# scripts/config writes .config directly, so kbuild's cached release string is
+# stale until syncconfig regenerates include/config/kernel.release.
+make -C "$src" -s ARCH="$arch" syncconfig
 release="$(make -C "$src" -s ARCH="$arch" kernelrelease)"
 log "Kernel release: $release"
 
