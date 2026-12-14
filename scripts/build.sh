@@ -52,6 +52,7 @@ case "$stage" in
             exec "$ROOT/scripts/arch/x86_64-efi/make-image.sh"
         fi
         die "No image implementation for TARGET_ARCH=${TARGET_ARCH}"
+        ;;
     dvd)
         load_config; ensure_dirs
         exec "$ROOT/scripts/arch/x86_64-efi/make-iso.sh"
