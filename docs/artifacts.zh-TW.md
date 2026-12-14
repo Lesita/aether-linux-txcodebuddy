@@ -82,8 +82,15 @@ musl 與套件壓縮檔在固定工具鏈下為確定性輸出。
   皆由 `SOURCE_DATE_EPOCH` 鎖定，使建置主機、建置時間與建置序號不再進入映像。
   換用不同編譯器版本仍會改變摘要；`kernel-build.txt` 會記錄產生該映像的編譯器。
 
-驗證方式：把儲存庫 clone 到空目錄後執行 `make all`，除 `bzImage` 外每個產出物
-皆位元相同；鎖定 kernel 建置中繼資料後，映像亦相同。
+驗證方式：把儲存庫 clone 到空目錄後執行 `make all`，每個已提交的二進位產出
+——`bzImage`、模組 tarball、`System.map.xz`、`busybox`、`dropbear`、
+initramfs 與全部六個套件壓縮檔——皆位元相同。
+
+有三個產生的中繼資料檔會不同，因為它們記錄了建置時間：`kernel-build.txt`
+（`built=`），連帶使 `SHA256SUMS` 與 `INVENTORY.txt` 不同。它們描述的內容完全相同。
+
+兩個媒體映像**並非**位元可重現：ext4 檔案系統與 GRUB EFI 執行檔各自帶有建置
+時間資訊。內容可重現，位元組尚不可。
 
 ## 直接開機已提交的內容
 

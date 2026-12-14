@@ -92,8 +92,17 @@ With the pinned `SOURCE_DATE_EPOCH` in `config/build.conf`:
   which one produced the committed image.
 
 Verified by cloning the repository into an empty directory and running
-`make all`: every artifact except `bzImage` was byte-identical, and after the
-kernel metadata was pinned the image matched as well.
+`make all`: every committed binary artifact — `bzImage`, the module tarball,
+`System.map.xz`, `busybox`, `dropbear`, the initramfs and all six package
+archives — came out byte-identical.
+
+Three generated metadata files do differ, because they record when the build
+ran: `kernel-build.txt` (`built=`), and therefore `SHA256SUMS` and
+`INVENTORY.txt`. Everything they describe is identical.
+
+The two media images are **not** bit-reproducible: the ext4 filesystem and the
+GRUB EFI binary carry build-time metadata of their own. Their contents are
+reproducible; their bytes are not, yet.
 
 ## Booting what is committed
 
