@@ -12,8 +12,9 @@ config/build.conf
 *.a
 *.so
 
-# Upstream source tarballs and extracted trees
-/sources/
+# Extracted upstream trees and build scratch; vendored tarballs ARE tracked
+/sources/*
+!/sources/upstream/
 /bootstrap/downloads/
 /bootstrap/build/
 

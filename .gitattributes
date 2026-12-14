@@ -1,3 +1,7 @@
+# The kernel tarball is 156 MiB, above GitHub's 100 MiB per-file limit, so it is
+# stored in Git LFS. Everything else in sources/upstream is a normal blob.
+sources/upstream/linux-*.tar.xz filter=lfs diff=lfs merge=lfs -text
+
 # Committed distribution artifacts are binary; never diff or merge them as text.
 artifacts/** -diff -merge -text
 
