@@ -63,8 +63,9 @@ chmod +x "$stage/recovery/"*
 log "Building recovery initramfs from $busybox_bin"
 (
     cd "$stage"
-    # --reproducible zeroes inode and mtime fields so the initramfs is
-    # identical for identical inputs.
+    # cpio --reproducible zeroes inode/device numbers but keeps mtimes, so the
+    # mtimes are pinned here; otherwise every rebuild produces a new archive.
+    find . -exec touch -h -d "@${SOURCE_DATE_EPOCH:-1700000000}" {} +
     find . -print0 | sort -z | cpio --null -o -H newc --reproducible --quiet
 ) | gzip -n -9 > "$output"
 

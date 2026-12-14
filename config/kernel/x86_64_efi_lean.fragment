@@ -7,9 +7,14 @@
 # switched off so the shipped kernel stays small enough to carry in the
 # repository alongside its modules.
 
-# No DRM/KMS stack: the console runs on efifb / VESA.
+# No DRM/KMS stack: the console runs on efifb / VESA. CONFIG_FB itself is not
+# set by x86_64_defconfig, and without it FB_EFI/FRAMEBUFFER_CONSOLE are
+# silently dropped -- which leaves a UEFI machine with no console at all.
 CONFIG_DRM=n
 CONFIG_AGP=n
+CONFIG_FB=y
+CONFIG_VT_HW_CONSOLE_BINDING=y
+CONFIG_BOOT_VESA_SUPPORT=y
 CONFIG_FB_VESA=y
 CONFIG_FB_EFI=y
 CONFIG_FRAMEBUFFER_CONSOLE=y
@@ -122,6 +127,8 @@ CONFIG_EFI_VARS=y
 CONFIG_EFIVAR_FS=y
 CONFIG_MODULES=y
 CONFIG_MODULE_UNLOAD=y
+# MODULE_COMPRESS is the master switch; the algorithm choice depends on it.
+CONFIG_MODULE_COMPRESS=y
 CONFIG_MODULE_COMPRESS_XZ=y
 CONFIG_MODULE_DECOMPRESS=y
 

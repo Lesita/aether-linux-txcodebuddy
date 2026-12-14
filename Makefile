@@ -58,8 +58,14 @@ publish:
 	$(SCRIPTS)/build.sh publish
 
 # Full pipeline, sources first: verify -> toolchain -> bootloader -> userland
-# -> packages -> kernel -> media -> artifacts
-all: sources bootstrap grub rootfs packages kernel image dvd publish
+# -> packages -> kernel -> media -> artifacts.
+# image/dvd are invoked directly rather than as prerequisites: they are phony
+# and depend on the stage targets, so listing them here would rebuild every
+# stage once per media target.
+all: sources bootstrap grub rootfs packages kernel
+	$(SCRIPTS)/build.sh image
+	$(SCRIPTS)/build.sh dvd
+	$(SCRIPTS)/build.sh publish
 
 test:
 	$(SCRIPTS)/build.sh test

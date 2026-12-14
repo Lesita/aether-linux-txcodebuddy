@@ -85,7 +85,11 @@ make -C "$src" -s ARCH="$arch" modules_install INSTALL_MOD_PATH="$modstage" \
 # Drop the build/source symlinks: they point at transient paths.
 rm -f "$modstage/lib/modules/$release/build" "$modstage/lib/modules/$release/source"
 if [[ -d "$modstage/lib/modules/$release" ]]; then
-    tar -C "$modstage/lib/modules" -I 'zstd -19 -T0' -cf "$out/modules-$release.tar.zst" "$release"
+    # Deterministic archive: fixed mtime/owner and sorted members, so the
+    # module tarball does not change just because the build ran later.
+    tar -C "$modstage/lib/modules" --sort=name \
+        --mtime="@${SOURCE_DATE_EPOCH:-1700000000}" --owner=0 --group=0 --numeric-owner \
+        -I 'zstd -19 -T0' -cf "$out/modules-$release.tar.zst" "$release"
 fi
 
 {
