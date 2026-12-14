@@ -93,6 +93,7 @@ EOF
 write_marker musl "$MUSL_VERSION" persistent
 write_marker busybox "$version" persistent
 
+mkdir -p "$rootfs/usr/lib/aether"
 {
     printf 'busybox_version=%s\n' "$version"
     printf 'busybox_sha256=%s\n' "$(sha256sum "$tarball" | awk '{print $1}')"
