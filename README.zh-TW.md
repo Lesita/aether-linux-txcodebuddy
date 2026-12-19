@@ -81,16 +81,18 @@ bootstrap 工具鏈、開機載入器、kernel、rootfs 與媒體組裝階段皆
 | `artifacts/userland/x86_64/` | 2.8 MiB | 靜態 `busybox` 與 `dropbear` 執行檔 |
 | `artifacts/initramfs/x86_64/` | 1.2 MiB | `recovery.cpio.gz` |
 | `artifacts/packages/x86_64/` | 3.0 MiB | 套件池 + `manifest.txt` |
+| `artifacts/iso/x86_64/` | 23 MiB | 安裝 DVD：`aether-0.1.0-dev-x86_64-dvd.iso` |
 
-512 MiB 磁碟映像與 23 MiB DVD 以 GitHub release 附件形式發布，不納入提交，因為
-512 MiB 的二進位檔不適合放進 Git 歷史。詳見
+ISO 就是編譯完成的發行版本體，封裝成單一可開機檔案：GRUB、kernel、救援
+initramfs 與套件池，由 `make dvd` 從內附原始碼組裝後提交於此。只有 512 MiB
+磁碟映像不進 Git，改以 GitHub release 附件發布。詳見
 [docs/artifacts.zh-TW.md](docs/artifacts.zh-TW.md)。
 
 ## 儲存庫結構
 
 | 路徑 | 用途 |
 | --- | --- |
-| `artifacts/` | **已提交的建置產出**：kernel、userland、initramfs、套件池。 |
+| `artifacts/` | **已提交的建置產出**：kernel、userland、initramfs、套件池、安裝 ISO。 |
 | `sources/` | **內附上游原始碼**（kernel、musl、BusyBox、Dropbear、GRUB）+ `SHA256SUMS`。 |
 | `bootstrap/` | musl 工具鏈建置、上游 tarball 下載、建置目錄。 |
 | `kernel/` | kernel 原始碼說明、patch 與版本鎖定。 |
@@ -117,7 +119,7 @@ make packages      # 產生真實套件壓縮檔；安裝 provisioned/persistent
 make kernel        # Linux 7.3.8 -> output/x86_64/bzImage
 make image         # 512 MiB GPT/UEFI 磁碟映像
 make dvd           # 23 MiB UEFI 安裝 DVD
-make publish       # 將產出複製到 artifacts/
+make publish       # 將產出複製到 artifacts/（含 ISO）
 make test-x86_64-efi   # 以 QEMU + OVMF 開機，期待出現登入提示
 ```
 

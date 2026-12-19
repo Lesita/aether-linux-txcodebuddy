@@ -83,16 +83,19 @@ version control, not only on a build machine. `artifacts/SHA256SUMS` and
 | `artifacts/userland/x86_64/` | 2.8 MiB | static `busybox` and `dropbear` binaries |
 | `artifacts/initramfs/x86_64/` | 1.2 MiB | `recovery.cpio.gz` |
 | `artifacts/packages/x86_64/` | 3.0 MiB | package pool + `manifest.txt` |
+| `artifacts/iso/x86_64/` | 23 MiB | the installation DVD: `aether-0.1.0-dev-x86_64-dvd.iso` |
 
-The 512 MiB disk image and the 23 MiB DVD are published as GitHub release
-assets rather than committed, because a 512 MiB blob does not belong in a Git
-history. See [docs/artifacts.md](docs/artifacts.md).
+The ISO is the compiled distribution as one bootable file: GRUB, the kernel,
+the recovery initramfs and the package pool, assembled from the vendored
+sources by `make dvd` and committed here. Only the 512 MiB disk image is left
+out of Git and published as a GitHub release asset. See
+[docs/artifacts.md](docs/artifacts.md).
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `artifacts/` | **Committed build outputs**: kernel, userland, initramfs, package pool. |
+| `artifacts/` | **Committed build outputs**: kernel, userland, initramfs, package pool, installation ISO. |
 | `sources/` | **Vendored upstream sources** (kernel, musl, BusyBox, Dropbear, GRUB) + `SHA256SUMS`. |
 | `bootstrap/` | musl toolchain build, downloaded upstream tarballs, build trees. |
 | `kernel/` | Kernel source notes, patches, and the version pin. |
@@ -119,7 +122,7 @@ make packages      # real package archives; installs provisioned/persistent
 make kernel        # Linux 7.3.8 -> output/x86_64/bzImage
 make image         # 512 MiB GPT/UEFI disk image
 make dvd           # 23 MiB UEFI installation DVD
-make publish       # copy outputs into artifacts/
+make publish       # copy outputs, ISO included, into artifacts/
 make test-x86_64-efi   # boot the image under QEMU + OVMF, expect a login prompt
 ```
 

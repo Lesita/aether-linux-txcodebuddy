@@ -3,7 +3,8 @@
 
 A distribution that only exists as shell scripts is not a distribution. This
 repository therefore commits the actual outputs of the build in `artifacts/`,
-and keeps only the two media images out of Git because of their size.
+including the installation ISO — the compiled OS as a single bootable file.
+Only the 512 MiB disk image stays out of Git because of its size.
 
 ## What is committed
 
@@ -19,6 +20,7 @@ and keeps only the two media images out of Git because of their size.
 | `artifacts/initramfs/x86_64/recovery.cpio.gz` | Recovery console initramfs | `make image` |
 | `artifacts/packages/x86_64/pool/*.tar.gz` | The six package archives | `make packages` |
 | `artifacts/packages/x86_64/manifest.txt` | Package classes, lock flags, checksums | `make packages` |
+| `artifacts/iso/x86_64/aether-<ver>-x86_64-dvd.iso` | UEFI El Torito installation DVD: GRUB, kernel, recovery initramfs, package pool | `make dvd` |
 | `artifacts/SHA256SUMS` | Checksums of everything above | `make publish` |
 | `artifacts/INVENTORY.txt` | Generated file listing with byte sizes | `make publish` |
 
@@ -27,10 +29,11 @@ and keeps only the two media images out of Git because of their size.
 | Artifact | Size | Where it lives |
 | --- | --- | --- |
 | `aether-0.1.0-dev-x86_64-efi.img` | 512 MiB | GitHub release assets |
-| `aether-0.1.0-dev-x86_64-dvd.iso` | 23 MiB | GitHub release assets |
 
-Both are reproducible with `make image` and `make dvd`. Git stores content, not
-disk images; a 512 MiB blob would be cloned by every contributor forever.
+It is reproducible with `make image`. Git stores content, not disk images; a
+512 MiB blob would be cloned by every contributor forever. The ISO is 23 MiB
+and stays under GitHub's per-file limit, so it is a normal committed blob — no
+LFS, no download needed after `git clone`.
 
 ## Verifying the committed tree
 
@@ -100,9 +103,12 @@ Three generated metadata files do differ, because they record when the build
 ran: `kernel-build.txt` (`built=`), and therefore `SHA256SUMS` and
 `INVENTORY.txt`. Everything they describe is identical.
 
-The two media images are **not** bit-reproducible: the ext4 filesystem and the
-GRUB EFI binary carry build-time metadata of their own. Their contents are
-reproducible; their bytes are not, yet.
+The committed ISO is **not** bit-reproducible: the FAT boot image and the GRUB
+EFI application it contains carry build-time metadata, and the ISO volume
+records its creation timestamp. Its contents — kernel, initramfs, packages,
+GRUB modules — are the reproducible files above; the container bytes are not,
+yet. The 512 MiB disk image is in the same position (its ext4 filesystem and
+GPT GUIDs are generated per build).
 
 ## Booting what is committed
 
@@ -118,3 +124,18 @@ qemu-system-x86_64 -m 1024 \
 ```
 
 That drops into the same recovery console the DVD starts.
+
+The committed ISO boots under UEFI firmware and lands in that console too:
+
+```sh
+cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/aether-vars.fd
+qemu-system-x86_64 -machine q35 -m 1024 \
+  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+  -drive if=pflash,format=raw,file=/tmp/aether-vars.fd \
+  -cdrom artifacts/iso/x86_64/aether-0.1.0-dev-x86_64-dvd.iso \
+  -display none -serial stdio
+```
+
+The DVD menu defaults to the recovery/installation console after 10 seconds;
+the other entries offer a serial-only console, a submenu for booting an already
+installed Aether system, and firmware setup.

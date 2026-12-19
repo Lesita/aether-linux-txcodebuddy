@@ -2,7 +2,8 @@
 > 語言：[English](artifacts.md) | 繁體中文（臺灣，國語）
 
 只以 shell 腳本存在的發行版，並不算發行版。因此本儲存庫把建置的實際產出提交在
-`artifacts/`，只有兩個媒體映像檔因體積過大而不納入 Git。
+`artifacts/`，包含安裝 ISO——編譯完成的作業系統封裝成單一可開機檔案。只有
+512 MiB 磁碟映像因體積過大而不納入 Git。
 
 ## 已提交的內容
 
@@ -18,6 +19,7 @@
 | `artifacts/initramfs/x86_64/recovery.cpio.gz` | 救援主控台 initramfs | `make image` |
 | `artifacts/packages/x86_64/pool/*.tar.gz` | 六個套件壓縮檔 | `make packages` |
 | `artifacts/packages/x86_64/manifest.txt` | 套件分類、鎖定旗標、校驗和 | `make packages` |
+| `artifacts/iso/x86_64/aether-<ver>-x86_64-dvd.iso` | UEFI El Torito 安裝 DVD：GRUB、kernel、救援 initramfs、套件池 | `make dvd` |
 | `artifacts/SHA256SUMS` | 上述所有檔案的校驗和 | `make publish` |
 | `artifacts/INVENTORY.txt` | 自動產生的檔案清單與位元組大小 | `make publish` |
 
@@ -26,10 +28,10 @@
 | 產出物 | 大小 | 位置 |
 | --- | --- | --- |
 | `aether-0.1.0-dev-x86_64-efi.img` | 512 MiB | GitHub release 附件 |
-| `aether-0.1.0-dev-x86_64-dvd.iso` | 23 MiB | GitHub release 附件 |
 
-兩者都可用 `make image` 與 `make dvd` 重新產生。Git 儲存的是內容，不是磁碟映像；
-512 MiB 的二進位檔會跟著每一次 clone 被複製到所有貢獻者端。
+可用 `make image` 重新產生。Git 儲存的是內容，不是磁碟映像；512 MiB 的二進位檔
+會跟著每一次 clone 被複製到所有貢獻者端。ISO 為 23 MiB，低於 GitHub 的單檔上限，
+因此是一般提交的 blob——不需 LFS，`git clone` 之後即可使用。
 
 ## 驗證已提交的內容
 
@@ -89,8 +91,10 @@ initramfs 與全部六個套件壓縮檔——皆位元相同。
 有三個產生的中繼資料檔會不同，因為它們記錄了建置時間：`kernel-build.txt`
 （`built=`），連帶使 `SHA256SUMS` 與 `INVENTORY.txt` 不同。它們描述的內容完全相同。
 
-兩個媒體映像**並非**位元可重現：ext4 檔案系統與 GRUB EFI 執行檔各自帶有建置
-時間資訊。內容可重現，位元組尚不可。
+已提交的 ISO **並非**位元可重現：其內含的 FAT 開機映像與 GRUB EFI 執行檔帶有
+建置時間資訊，ISO 卷冊也記錄了建立時間。其內容——kernel、initramfs、套件、
+GRUB 模組——就是上述可重現的檔案；容器本身的位元組尚不可重現。512 MiB 磁碟
+映像情況相同（ext4 檔案系統與 GPT GUID 每次建置皆重新產生）。
 
 ## 直接開機已提交的內容
 
@@ -105,3 +109,17 @@ qemu-system-x86_64 -m 1024 \
 ```
 
 會進入與 DVD 相同的救援主控台。
+
+已提交的 ISO 也能在 UEFI 韌體下開機，同樣進入該主控台：
+
+```sh
+cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/aether-vars.fd
+qemu-system-x86_64 -machine q35 -m 1024 \
+  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+  -drive if=pflash,format=raw,file=/tmp/aether-vars.fd \
+  -cdrom artifacts/iso/x86_64/aether-0.1.0-dev-x86_64-dvd.iso \
+  -display none -serial stdio
+```
+
+DVD 選單在 10 秒後預設進入救援/安裝主控台；其餘項目提供純序列主控台、開機
+既有 Aether 系統的子選單，以及韌體設定。

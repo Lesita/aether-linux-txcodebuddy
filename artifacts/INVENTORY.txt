@@ -1,8 +1,9 @@
 Aether Linux 0.1.0-dev artifacts (x86_64)
-generated: 2026-12-14T11:46:55Z
+generated: 2026-12-19T10:58:40Z
 
 FILE                                                            BYTES
 initramfs/x86_64/recovery.cpio.gz                             1303107
+iso/x86_64/aether-0.1.0-dev-x86_64-dvd.iso                   23754752
 kernel/7.3.8-aether/bzImage                                  10068992
 kernel/7.3.8-aether/config-7.3.8-aether                        124738
 kernel/7.3.8-aether/kernel-build.txt                              280
@@ -15,8 +16,8 @@ packages/x86_64/pool/aether-wintools-0.1.0.tar.gz                4694
 packages/x86_64/pool/busybox-1.36.1.tar.gz                    1299731
 packages/x86_64/pool/dropbear-2024.86.tar.gz                   608123
 packages/x86_64/pool/musl-1.2.4.tar.gz                        1109209
-README.md                                                         878
-README.zh-TW.md                                                   874
-SHA256SUMS                                                       1747
+README.md                                                        1002
+README.zh-TW.md                                                   976
+SHA256SUMS                                                       1856
 userland/x86_64/busybox-1.36.1-static                         2464864
 userland/x86_64/dropbear-2024.86-static                        385376

@@ -1,7 +1,8 @@
 f22661b5987896a24bb3d045fd69dfde35c9d4fa68d71c7d8f0e1bb4851d9475  initramfs/x86_64/recovery.cpio.gz
+ebe09210a3ab7d69933ca1e1d39ecd8fe4d281bd0d4421fe20e94248b0e81053  iso/x86_64/aether-0.1.0-dev-x86_64-dvd.iso
 fd5bf6194121815a7f57194e365a07282d140e550eea4b7ca21dacbdabca32a1  kernel/7.3.8-aether/bzImage
 be85a41479f693a225e76c87b8df614dd5dc7c5eb62e2ad24dfba70e1690ffc5  kernel/7.3.8-aether/config-7.3.8-aether
-e3dca5a1af266cad4256165b3767110013ab2705f2a36fa9b0a917428bd897f5  kernel/7.3.8-aether/kernel-build.txt
+bf210bb3b11038c2014e6b926fec5298253af59cd624dda4b6d8fbca5c455b87  kernel/7.3.8-aether/kernel-build.txt
 a3145596f7683156406390350a54947ada74afc5427764a3d7a493bf5d768254  kernel/7.3.8-aether/modules-7.3.8-aether.tar.zst
 5a3966fb6d50596ab64109182cc0b8cf4cacdd63e0740fa9089bd8483148f0e7  kernel/7.3.8-aether/System.map.xz
 14db8f4ba780c823dbc31bb202f5ffcb08347a1c233d033042a881c4e543af84  packages/x86_64/manifest.txt
@@ -11,7 +12,7 @@ b6bbbb65bcc10edc24f0e67dbda34957a7b7fda5dce520be4313d0ba8d004b65  packages/x86_6
 8687fce7d3402450944017d5ef733e24bd01653bc055500b795183582b2e7fda  packages/x86_64/pool/busybox-1.36.1.tar.gz
 19c19525e24a27820d344cf1fd5fdf473d2aa6ed5eee41efbdb4cdf014ea54b1  packages/x86_64/pool/dropbear-2024.86.tar.gz
 517265dddc0a79e8e4a96bf5ea9f9558e9a24ce41ebf86b6d01d19b2ea3fec1b  packages/x86_64/pool/musl-1.2.4.tar.gz
-d0fd36d077e9d3450dadb297f33f131cbfd70929361e23e480b687110633184d  README.md
-8aac8f9d4fba54953047a858d586037f51c0bb775e4d1906c0401b0fcc890b82  README.zh-TW.md
+b1b76802efd7a3f87074b05679bebc753f47b7760a68e90e34eddb816c6c63cf  README.md
+e3d175434ea86d8550e1bfb58cfa227f9110be5c5a261245356189bcc9216ea2  README.zh-TW.md
 0db472cd3982208cea6da0426cea60ae62dcec89303ef83603c63a4478888c77  userland/x86_64/busybox-1.36.1-static
 746f17f131e3f05cb1bed02161f0dbe39cad2bf7bd3b1eedbae175522f69db1f  userland/x86_64/dropbear-2024.86-static

@@ -2,10 +2,10 @@
 # Architecture design: Li Ao <opensource@s.aoo.bike>
 # Copy the build outputs into artifacts/, the tree that is committed to Git.
 #
-# The disk image and the DVD are far too large for a Git repository; they are
-# published as release assets instead. Everything else the distribution needs
-# in order to exist as a distribution - kernel image, modules, userland
-# binaries, initramfs and package pool - is small enough to version here.
+# The installation ISO is part of the distribution and fits inside GitHub's
+# per-file limit, so it is committed here alongside the kernel, userland and
+# package pool. Only the 512 MiB disk image is too large for a Git repository;
+# it is published as a release asset instead.
 
 set -euo pipefail
 
@@ -25,9 +25,10 @@ kdir="$art/kernel/$release"
 udir="$art/userland/$arch"
 idir="$art/initramfs/$arch"
 pdir="$art/packages/$arch"
+mdir="$art/iso/$arch"
 
-rm -rf "$art/kernel" "$art/userland" "$art/initramfs" "$art/packages"
-mkdir -p "$kdir" "$udir" "$idir" "$pdir"
+rm -rf "$art/kernel" "$art/userland" "$art/initramfs" "$art/packages" "$art/iso"
+mkdir -p "$kdir" "$udir" "$idir" "$pdir" "$mdir"
 
 log "Staging kernel $release"
 cp "$out/bzImage" "$kdir/bzImage"
@@ -48,6 +49,11 @@ log "Staging package pool"
 cp "$ROOT/$OUTPUT_DIR/packages/manifest.txt" "$pdir/manifest.txt"
 mkdir -p "$pdir/pool"
 cp "$ROOT/$OUTPUT_DIR/packages/pool/"*.tar.gz "$pdir/pool/"
+
+log "Staging installation ISO"
+iso="$ROOT/$OUTPUT_DIR/aether-${DISTRO_VERSION}-${arch}-dvd.iso"
+[[ -f "$iso" ]] || die "Installation ISO not found: $iso (run 'make dvd')"
+cp "$iso" "$mdir/aether-${DISTRO_VERSION}-${arch}-dvd.iso"
 
 log "Writing checksums"
 (
