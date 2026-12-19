@@ -36,6 +36,24 @@ config/build.conf
 /rootfs/usr/share/
 /rootfs/var/lib/aether/
 
+# Empty directories created by the rootfs stage as mount points and skeleton;
+# Git cannot store empty directories, so they are build output, not content.
+/rootfs/dev/
+/rootfs/proc/
+/rootfs/sys/
+/rootfs/run/
+/rootfs/tmp/
+/rootfs/root/
+/rootfs/mnt/
+/rootfs/boot/
+/rootfs/home/
+/rootfs/srv/
+/rootfs/opt/
+/rootfs/var/log/
+/rootfs/var/tmp/
+/rootfs/var/cache/
+/rootfs/var/run/
+
 # Editor/OS noise
 *.swp
 *~

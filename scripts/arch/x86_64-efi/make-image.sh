@@ -91,6 +91,12 @@ root_last=$(sgdisk -i 2 "$image" | awk '/^Last sector/ {print $3}')
 root_sectors=$(( root_last - root_start + 1 ))
 
 log "Creating root filesystem (ext4, from rootfs/)"
+# /init mounts devtmpfs, procfs and sysfs on /dev, /proc and /sys; if the
+# skeleton is missing the kernel boots and then hangs with no login prompt.
+for d in dev proc sys; do
+    [[ -d "$ROOT/rootfs/$d" ]] ||
+        die "rootfs/$d missing: the image would not boot (run 'make rootfs')"
+done
 truncate -s $(( root_sectors * SECTOR_SIZE )) "$rootfs_image"
 mke2fs -q -F -t ext4 -d "$ROOT/rootfs" -L "$ROOT_LABEL" "$rootfs_image"
 

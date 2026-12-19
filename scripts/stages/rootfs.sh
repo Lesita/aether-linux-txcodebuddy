@@ -65,6 +65,18 @@ log "Installing BusyBox applets into $rootfs"
 make -C "$src" -s CONFIG_PREFIX="$rootfs" install
 [[ -x "$rootfs/bin/busybox" ]] || die "BusyBox binary was not installed"
 
+# Filesystem skeleton. /dev, /proc and /sys are empty mount points: /init
+# mounts devtmpfs, procfs and sysfs on them, so they must exist in the image
+# even though nothing is stored in them. Without them the kernel boots and
+# init dies at its first mount, which is why make-image.sh checks for them.
+log "Creating filesystem skeleton"
+mkdir -p "$rootfs"/dev "$rootfs"/proc "$rootfs"/sys "$rootfs"/run "$rootfs"/tmp \
+         "$rootfs"/root "$rootfs"/mnt "$rootfs"/boot "$rootfs"/home "$rootfs"/srv \
+         "$rootfs"/opt "$rootfs"/var/log "$rootfs"/var/tmp "$rootfs"/var/cache \
+         "$rootfs"/var/run
+chmod 1777 "$rootfs/tmp" "$rootfs/var/tmp"
+chmod 700 "$rootfs/root"
+
 # musl runtime + development files: dynamic packages built later link against it.
 log "Installing musl $MUSL_VERSION runtime into $rootfs"
 mkdir -p "$rootfs/lib" "$rootfs/usr/lib" "$rootfs/usr/include"
